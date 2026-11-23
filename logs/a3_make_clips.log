@@ -1,0 +1,14 @@
+                    n    ok
+subset                     
+floreview         600   600
+gb_cogvideox      500   500
+gb_easyanimate    500   500
+gb_hunyuanvideo   500   500
+gb_ltxvideo       500   500
+gb_real          1000  1000
+vision            648   648
+vision_wa         644   644
+vision_yt         622   621
+status
+fail: a35fc0] moov atom not found\n[in#0 @ 0x5661bea35d00] Error opening input: Invalid data found when processing input\nError opening input file /run/media/i248067/New Volume/Thesis/DATASETS/Vision-Dataset/D33_V_indoorYT_panrot_0001.mp4.\nError opening input files: Invalid data found when processing input\n    1
+Name: count, dtype: int64

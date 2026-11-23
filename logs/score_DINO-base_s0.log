@@ -1,0 +1,10 @@
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  78s
+2000/8396  125s
+3000/8396  203s
+4000/8396  256s
+5000/8396  334s
+6000/8396  391s
+7000/8396  468s
+8000/8396  543s
+saved results/genvideo/DINO-base_s0.csv: 8396 videos in 572.1s (68.1s per 1000 videos, incl. JPEG decoding)

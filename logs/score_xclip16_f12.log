@@ -1,0 +1,51 @@
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+Traceback (most recent call last):
+  File "/home/i248067/PRNU-Research/genai_a2_d3/src/score_videos.py", line 129, in <module>
+    f0 = model.features(x.cuda(non_blocking=True))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/src/d3.py", line 69, in features
+    out = self.encoder(pixel_values=imgs).pooler_output
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 1004, in forward
+    return self.vision_model(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 887, in forward
+    encoder_outputs = self.encoder(
+                      ^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 832, in forward
+    layer_outputs = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 470, in forward
+    msg_token = msg_token.view(batch_size, self.num_frames, hidden_size)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: shape '[1, 8, 768]' is invalid for input of size 9216

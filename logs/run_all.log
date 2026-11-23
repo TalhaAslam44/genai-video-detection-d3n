@@ -1,0 +1,599 @@
+18584 videos in 11 subsets, seed 0
+0/18584
+500/18584
+1000/18584
+1500/18584
+2000/18584
+2500/18584
+3000/18584
+3500/18584
+4000/18584
+4500/18584
+5000/18584
+5500/18584
+6000/18584
+6500/18584
+7000/18584
+7500/18584
+8000/18584
+8500/18584
+9000/18584
+9500/18584
+10000/18584
+10500/18584
+11000/18584
+11500/18584
+12000/18584
+12500/18584
+13000/18584
+13500/18584
+14000/18584
+14500/18584
+15000/18584
+15500/18584
+16000/18584
+16500/18584
+17000/18584
+17500/18584
+18000/18584
+18500/18584
+done: 18584 videos, 0 errors
+18584 videos in 11 subsets, seed 1
+0/18584
+500/18584
+1000/18584
+1500/18584
+2000/18584
+2500/18584
+3000/18584
+3500/18584
+4000/18584
+4500/18584
+5000/18584
+5500/18584
+6000/18584
+6500/18584
+7000/18584
+7500/18584
+8000/18584
+8500/18584
+9000/18584
+9500/18584
+10000/18584
+10500/18584
+11000/18584
+11500/18584
+12000/18584
+12500/18584
+13000/18584
+13500/18584
+14000/18584
+14500/18584
+15000/18584
+15500/18584
+16000/18584
+16500/18584
+17000/18584
+17500/18584
+18000/18584
+18500/18584
+done: 18584 videos, 0 errors
+18584 videos in 11 subsets, seed 2
+0/18584
+500/18584
+1000/18584
+1500/18584
+2000/18584
+2500/18584
+3000/18584
+3500/18584
+4000/18584
+4500/18584
+5000/18584
+5500/18584
+6000/18584
+6500/18584
+7000/18584
+7500/18584
+8000/18584
+8500/18584
+9000/18584
+9500/18584
+10000/18584
+10500/18584
+11000/18584
+11500/18584
+12000/18584
+12500/18584
+13000/18584
+13500/18584
+14000/18584
+14500/18584
+15000/18584
+15500/18584
+16000/18584
+16500/18584
+17000/18584
+17500/18584
+18000/18584
+18500/18584
+done: 18584 videos, 0 errors
+18574 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/18574  71s
+2000/18574  142s
+3000/18574  214s
+4000/18574  285s
+5000/18574  357s
+6000/18574  428s
+7000/18574  500s
+8000/18574  571s
+9000/18574  643s
+10000/18574  714s
+11000/18574  754s
+12000/18574  813s
+13000/18574  877s
+14000/18574  931s
+15000/18574  1003s
+16000/18574  1059s
+17000/18574  1123s
+18000/18574  1193s
+saved results/genvideo/xclip16_s0.csv: 18574 videos in 1231.2s (66.3s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  71s
+2000/8396  111s
+3000/8396  182s
+4000/8396  228s
+5000/8396  299s
+6000/8396  348s
+7000/8396  418s
+8000/8396  486s
+saved results/genvideo/xclip16_s1.csv: 8396 videos in 512.4s (61.0s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  71s
+2000/8396  111s
+3000/8396  182s
+4000/8396  228s
+5000/8396  299s
+6000/8396  348s
+7000/8396  418s
+8000/8396  486s
+saved results/genvideo/xclip16_s2.csv: 8396 videos in 512.4s (61.0s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  19s
+2000/8396  31s
+3000/8396  49s
+4000/8396  62s
+5000/8396  80s
+6000/8396  94s
+7000/8396  112s
+8000/8396  130s
+saved results/genvideo/XCLIP-32_s0.csv: 8396 videos in 137.1s (16.3s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  63s
+2000/8396  99s
+3000/8396  162s
+4000/8396  203s
+5000/8396  266s
+6000/8396  310s
+7000/8396  373s
+8000/8396  434s
+saved results/genvideo/CLIP-16_s0.csv: 8396 videos in 457.0s (54.4s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  17s
+2000/8396  27s
+3000/8396  43s
+4000/8396  54s
+5000/8396  70s
+6000/8396  82s
+7000/8396  98s
+8000/8396  113s
+saved results/genvideo/CLIP-32_s0.csv: 8396 videos in 119.5s (14.2s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  78s
+2000/8396  125s
+3000/8396  203s
+4000/8396  256s
+5000/8396  334s
+6000/8396  391s
+7000/8396  468s
+8000/8396  543s
+saved results/genvideo/DINO-base_s0.csv: 8396 videos in 572.1s (68.1s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  254s
+2000/8396  400s
+3000/8396  654s
+4000/8396  821s
+5000/8396  1076s
+6000/8396  1255s
+7000/8396  1506s
+8000/8396  1752s
+saved results/genvideo/DINO-large_s0.csv: 8396 videos in 1846.2s (219.9s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  6s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  23s
+6000/8396  27s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/ResNet-18_s0.csv: 8396 videos in 39.8s (4.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  31s
+2000/8396  47s
+3000/8396  78s
+4000/8396  97s
+5000/8396  127s
+6000/8396  148s
+7000/8396  178s
+8000/8396  207s
+saved results/genvideo/VGG-16_s0.csv: 8396 videos in 218.5s (26.0s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  21s
+2000/8396  31s
+3000/8396  52s
+4000/8396  64s
+5000/8396  84s
+6000/8396  98s
+7000/8396  118s
+8000/8396  137s
+saved results/genvideo/EfficientNet-b4_s0.csv: 8396 videos in 144.5s (17.2s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  8s
+3000/8396  14s
+4000/8396  17s
+5000/8396  22s
+6000/8396  26s
+7000/8396  30s
+8000/8396  35s
+saved results/genvideo/MobileNet-v3_s0.csv: 8396 videos in 36.9s (4.4s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  71s
+2000/8396  111s
+3000/8396  182s
+4000/8396  229s
+5000/8396  300s
+6000/8396  349s
+7000/8396  419s
+8000/8396  488s
+saved results/genvideo/XCLIP-16_blur1.csv: 8396 videos in 514.2s (61.2s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  71s
+2000/8396  111s
+3000/8396  182s
+4000/8396  228s
+5000/8396  299s
+6000/8396  349s
+7000/8396  419s
+8000/8396  487s
+saved results/genvideo/XCLIP-16_blur2.csv: 8396 videos in 513.2s (61.1s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  113s
+3000/8396  185s
+4000/8396  231s
+5000/8396  303s
+6000/8396  354s
+7000/8396  425s
+8000/8396  494s
+saved results/genvideo/XCLIP-16_blur3.csv: 8396 videos in 520.6s (62.0s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  112s
+3000/8396  184s
+4000/8396  230s
+5000/8396  302s
+6000/8396  352s
+7000/8396  422s
+8000/8396  491s
+saved results/genvideo/XCLIP-16_blur4.csv: 8396 videos in 517.7s (61.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  113s
+3000/8396  185s
+4000/8396  231s
+5000/8396  303s
+6000/8396  353s
+7000/8396  424s
+8000/8396  494s
+saved results/genvideo/XCLIP-16_jpeg90.csv: 8396 videos in 520.5s (62.0s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  112s
+3000/8396  184s
+4000/8396  230s
+5000/8396  302s
+6000/8396  352s
+7000/8396  422s
+8000/8396  491s
+saved results/genvideo/XCLIP-16_jpeg80.csv: 8396 videos in 517.8s (61.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  112s
+3000/8396  184s
+4000/8396  230s
+5000/8396  302s
+6000/8396  352s
+7000/8396  422s
+8000/8396  491s
+saved results/genvideo/XCLIP-16_jpeg70.csv: 8396 videos in 517.6s (61.6s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  112s
+3000/8396  184s
+4000/8396  230s
+5000/8396  302s
+6000/8396  352s
+7000/8396  422s
+8000/8396  491s
+saved results/genvideo/XCLIP-16_jpeg60.csv: 8396 videos in 517.8s (61.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  8s
+3000/8396  14s
+4000/8396  17s
+5000/8396  22s
+6000/8396  26s
+7000/8396  31s
+8000/8396  36s
+saved results/genvideo/MobileNet-v3_blur1.csv: 8396 videos in 37.4s (4.5s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  8s
+3000/8396  14s
+4000/8396  17s
+5000/8396  22s
+6000/8396  26s
+7000/8396  31s
+8000/8396  36s
+saved results/genvideo/MobileNet-v3_blur2.csv: 8396 videos in 37.7s (4.5s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  8s
+3000/8396  14s
+4000/8396  17s
+5000/8396  22s
+6000/8396  26s
+7000/8396  31s
+8000/8396  36s
+saved results/genvideo/MobileNet-v3_blur3.csv: 8396 videos in 38.0s (4.5s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  8s
+3000/8396  14s
+4000/8396  18s
+5000/8396  23s
+6000/8396  27s
+7000/8396  32s
+8000/8396  37s
+saved results/genvideo/MobileNet-v3_blur4.csv: 8396 videos in 38.8s (4.6s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  24s
+6000/8396  28s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/MobileNet-v3_jpeg90.csv: 8396 videos in 40.0s (4.8s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  23s
+6000/8396  28s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/MobileNet-v3_jpeg80.csv: 8396 videos in 39.6s (4.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  23s
+6000/8396  28s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/MobileNet-v3_jpeg70.csv: 8396 videos in 39.6s (4.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  23s
+6000/8396  28s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/MobileNet-v3_jpeg60.csv: 8396 videos in 39.8s (4.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  72s
+2000/8396  112s
+3000/8396  184s
+4000/8396  230s
+5000/8396  302s
+6000/8396  352s
+7000/8396  422s
+8000/8396  491s
+saved results/genvideo/xclip16_rgb.csv: 8396 videos in 517.7s (61.7s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  36s
+2000/8396  73s
+3000/8396  109s
+4000/8396  145s
+5000/8396  181s
+6000/8396  217s
+7000/8396  254s
+8000/8396  290s
+saved results/genvideo/xclip16_f8.csv: 8396 videos in 304.3s (36.2s per 1000 videos, incl. JPEG decoding)
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+Traceback (most recent call last):
+  File "/home/i248067/PRNU-Research/genai_a2_d3/src/score_videos.py", line 129, in <module>
+    f0 = model.features(x.cuda(non_blocking=True))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/src/d3.py", line 69, in features
+    out = self.encoder(pixel_values=imgs).pooler_output
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 1004, in forward
+    return self.vision_model(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 887, in forward
+    encoder_outputs = self.encoder(
+                      ^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 832, in forward
+    layer_outputs = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/i248067/PRNU-Research/genai_a2_d3/.venv311/lib/python3.11/site-packages/transformers/models/x_clip/modeling_x_clip.py", line 470, in forward
+    msg_token = msg_token.view(batch_size, self.num_frames, hidden_size)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: shape '[1, 8, 768]' is invalid for input of size 9216
+         Paper AP  AP s0  AP s1  AP s2  AP mean  AP std  AUC mean  Diff
+Crafter     98.53  98.14  98.14  98.27    98.19    0.08     97.83 -0.34
+Gen2        99.39  99.14  99.16  99.28    99.19    0.07     98.92 -0.20
+HotShot     98.52  98.15  98.16  98.27    98.20    0.06     97.03 -0.32
+Lavie       97.22  96.86  96.82  97.00    96.90    0.09     96.57 -0.32
+MSE         97.12  96.85  96.81  96.97    96.88    0.08     95.46 -0.24
+MV          99.52  99.31  99.32  99.41    99.34    0.05     98.76 -0.18
+MSO         98.68  98.28  98.33  98.42    98.35    0.07     97.13 -0.33
+Show-1      99.18  98.87  98.90  98.99    98.92    0.06     98.11 -0.26
+Sora        99.91  99.79  99.78  99.86    99.81    0.05     96.88 -0.10
+WS          96.49  92.03  91.98  92.26    92.09    0.15     91.54 -4.40
+mAP         98.46  97.74  97.74  97.87    97.79    0.08     96.82 -0.67
+                 Paper L2  Paper Cos  L2 mAP  L2 AUC  Cos mAP  Cos AUC  1st L2 mAP  1st L2 AUC
+Encoder                                                                                       
+DINO-base           95.84      87.17   95.98   94.68    90.06    85.93       93.16       91.84
+DINO-large          94.92      85.33   95.40   93.79    88.72    84.09       92.08       90.45
+CLIP-16             97.00      87.82   97.18   96.10    91.01    86.85       95.30       94.28
+XCLIP-16            97.72      91.30   97.74   96.71    93.65    90.32       96.14       94.90
+CLIP-32             96.73      87.87   96.87   95.54    90.81    86.19       94.75       93.31
+XCLIP-32            96.99      90.43   97.29   95.96    93.42    89.39       95.72       94.05
+ResNet-18           96.39      89.73   96.37   95.38    92.06    88.54       94.09       93.07
+VGG-16              96.97      92.63   95.54   95.71    94.11    91.45       91.94       92.55
+EfficientNet-b4     94.28      85.51   95.89   93.73    90.55    85.31       93.06       90.50
+MobileNet-v3        95.47      87.14   95.94   94.38    90.65    86.10       93.21       91.43
+         Encoder    Op  Level  Paper   Ours
+0       XCLIP-16  blur      0  98.46  97.74
+1       XCLIP-16  blur      1  97.63  96.79
+2       XCLIP-16  blur      2  94.43  94.31
+3       XCLIP-16  blur      3  93.19  93.02
+4       XCLIP-16  blur      4  92.69  91.41
+5       XCLIP-16  jpeg    100  98.46  97.74
+6       XCLIP-16  jpeg     90  97.11  97.86
+7       XCLIP-16  jpeg     80  96.24  97.88
+8       XCLIP-16  jpeg     70  95.63  97.83
+9       XCLIP-16  jpeg     60  94.50  97.85
+10  MobileNet-v3  blur      0  96.86  95.94
+11  MobileNet-v3  blur      1  95.92  95.02
+12  MobileNet-v3  blur      2  87.91  86.58
+13  MobileNet-v3  blur      3  84.66  83.63
+14  MobileNet-v3  blur      4  84.38  83.56
+15  MobileNet-v3  jpeg    100  96.86  95.94
+16  MobileNet-v3  jpeg     90  94.58  96.25
+17  MobileNet-v3  jpeg     80  91.29  96.42
+18  MobileNet-v3  jpeg     70  88.31  96.52
+19  MobileNet-v3  jpeg     60  85.95  96.61
+{
+ "main": {
+  "mAP_mean": 97.78641343975251,
+  "mAP_std": 0.07601725638467073,
+  "mAUC_mean": 96.82358502751957,
+  "ci_ap_s0": [
+   97.39539579170501,
+   98.09147953253762
+  ],
+  "ci_auc_s0": [
+   96.07256821058247,
+   97.33007032378954
+  ]
+ },
+ "full_data_mAP": 99.73407611105239,
+ "cap_sampling_mAP": [
+  97.97233410187809,
+  0.1590221319874982,
+  97.686623010512,
+  98.30476490167679
+ ],
+ "counts": {
+  "Crafter": 1398,
+  "Gen2": 1380,
+  "HotShot": 700,
+  "Lavie": 1400,
+  "ModelScope": 700,
+  "MoonValley": 626,
+  "MorphStudio": 700,
+  "Show_1": 700,
+  "Sora": 56,
+  "WildScrape": 914,
+  "real_MSRVTT": 10000
+ },
+ "timing_s_per_1000": {
+  "CLIP-16_s0": 54.4,
+  "CLIP-32_s0": 14.2,
+  "DINO-base_s0": 68.1,
+  "DINO-large_s0": 219.9,
+  "EfficientNet-b4_s0": 17.2,
+  "MobileNet-v3_blur1": 4.5,
+  "MobileNet-v3_blur2": 4.5,
+  "MobileNet-v3_blur3": 4.5,
+  "MobileNet-v3_blur4": 4.6,
+  "MobileNet-v3_jpeg60": 4.7,
+  "MobileNet-v3_jpeg70": 4.7,
+  "MobileNet-v3_jpeg80": 4.7,
+  "MobileNet-v3_jpeg90": 4.8,
+  "MobileNet-v3_s0": 4.4,
+  "ResNet-18_s0": 4.7,
+  "VGG-16_s0": 26.0,
+  "XCLIP-16_blur1": 61.2,
+  "XCLIP-16_blur2": 61.1,
+  "XCLIP-16_blur3": 62.0,
+  "XCLIP-16_blur4": 61.7,
+  "XCLIP-16_jpeg60": 61.7,
+  "XCLIP-16_jpeg70": 61.6,
+  "XCLIP-16_jpeg80": 61.7,
+  "XCLIP-16_jpeg90": 62.0,
+  "XCLIP-32_s0": 16.3,
+  "ext_xclip16_seed0": 65.9,
+  "xclip16_f8": 36.2,
+  "xclip16_rgb": 61.7,
+  "xclip16_s0": 66.3,
+  "xclip16_s1": 61.0,
+  "xclip16_s2": 61.0
+ },
+ "ext_auc_by_motion": {
+  "move": 48.850604259170915,
+  "panrot": 48.99337613217875,
+  "still": 27.066415123263234
+ }
+}

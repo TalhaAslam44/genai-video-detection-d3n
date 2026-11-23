@@ -1,0 +1,553 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, fill=white},
+  data/.style={box, fill=blue!6},
+  proc/.style={box, fill=orange!10},
+  outb/.style={box, fill=red!8},
+  arr/.style={-{Stealth[length=4pt]}, thick},
+  hyp/.style={font=\scriptsize\bfseries, text=red!60!black},
+}
+
+\begin{document}
+
+\title{Sensor-Noise Consistency Meets Second-Order Motion: Extending a Training-Free AI-Generated Video Detector to Newer Generators and Camera-Original Phone Video}
+
+\author{\IEEEauthorblockN{Talha Aslam (24I-8067)}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence \& Data Science},
+\textit{FAST-NUCES}, Islamabad, Pakistan\\
+Advanced Topics in Generative AI (MG 3010), instructor: Dr. Qurat Ul Ain}}
+
+\maketitle
+
+\begin{abstract}
+Training-free detectors of AI-generated video are attractive because they need no retraining when a new generator appears. D3, a recent detector of this kind, scores a clip by the variability of second-order temporal differences of frozen X-CLIP features and reports 98.46\% mean average precision (mAP) on GenVideo. We first replicate D3 with its public code and obtain $97.79\pm0.08$\% mAP over three seeds, and we document six problems in the public release that silently change the method. We then test the replicated detector outside its benchmark. On four newer open generators (GenBuster-200K) its area under the ROC curve (AUC) falls to 69.0\%, and on 876 camera-original clips from unseen smartphones (VISION and FloreView) it is below chance (47.2\%), with a 20.8\% false-positive rate (FPR) at a threshold fixed in advance for 5\%. We propose D3-N, which adds eight training-free sensor-noise consistency features (fixed-pattern stability and spectrum, temporal noise renewal, noise--intensity behaviour, motion) to the D3 scores and fuses them with a ten-input logistic regression, optionally trained with camera-original reals (D3-N+cam). D3-N raises leave-one-generator-out AUC from 63.2\% to 80.1\% ($p<0.001$, DeLong), and D3-N+cam raises AUC on unseen phones from 47.2\% to 85.3\% while lowering the FPR to 3.8\%. The gains persist under H.264 re-encoding up to CRF~35 and within motion-matched strata, so they are not a motion shortcut. The main limitation is a true-positive rate of 44\% at the 5\% FPR operating point.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI-generated video detection, video forensics, sensor pattern noise, PRNU, training-free detection, reproducibility
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+Text-to-video diffusion models such as CogVideoX, HunyuanVideo and Sora produce clips that viewers can no longer tell apart from camera footage. Detectors must therefore keep working when a generator that was not seen during development appears, and they must not raise false alarms on ordinary phone video, because a wrong accusation of fabrication is costly for journalists, courts and platforms.
+
+Most video detectors learn semantic consistency~\cite{ma2025decof} or low-level generator traces~\cite{corvi2025seeing,chen2024demamba} from labelled fakes, so they must be retrained as generators change. D3~\cite{zheng2025d3} (ICCV 2025), the base paper of this study, avoids training altogether: it encodes frames with a frozen X-CLIP encoder~\cite{ni2022xclip}, takes first- and second-order temporal differences of the frame embeddings, and uses the standard deviation of the second-order term as the score. The authors report 98.46\% mAP on GenVideo~\cite{chen2024demamba}, ten points above the previous best, at about one minute per thousand videos.
+
+\textbf{Research gap.} D3 was evaluated only on benchmark videos whose real class is web-compressed footage, and only on generators released before 2024. Whether a motion cue separates newer generators from real video, and whether it falsely flags camera-original phone video, has not been tested. More broadly, no reviewed video detector checks whether a clip's sensor noise behaves physically over time, although sensor noise is the classic physical evidence of camera capture~\cite{lukas2006,chen2008}.
+
+\textbf{Novelty.} This work combines D3's motion cue with a second, physically motivated cue: the temporal behaviour of the sensor-noise residual. A camera adds fresh shot and read noise to every frame on top of a fixed pixel pattern, whereas a generator synthesises a residual that is smoother and more repetitive over time. Both cues are training-free; only a ten-parameter linear fusion is fitted. Unlike the base paper, the detector is judged on camera-original video from phones it has never seen, with the decision threshold fixed before testing.
+
+\textbf{Contributions.} This paper:
+\begin{enumerate}
+\item \emph{replicates} D3 on GenVideo with the public code, reaching $97.79\pm0.08$\% mAP (paper: 98.46\%) over 3 seeds, and \emph{documents} six reproducibility problems, two of which silently change the method;
+\item \emph{evaluates} the replicated D3 on 2{,}000 videos from 4 newer generators and on 876 camera-original clips from unseen phones, where its AUC is 69.0\% and 47.2\%;
+\item \emph{proposes} D3-N, eight training-free sensor-noise consistency features fused with the D3 scores, which improves leave-one-generator-out AUC by 16.9 points and, with camera-original training reals, improves AUC on unseen phones by 38.0 points at an FPR of 3.8\% instead of 20.8\%;
+\item \emph{analyses} robustness with 3 re-encoding levels, 2 sharing platforms, 9 nested model variants and 4 motion strata, together with DeLong, McNemar and bootstrap tests;
+\item \emph{releases} the code, per-clip features and scores so that every number can be regenerated with one script.
+\end{enumerate}
+
+The rest of this paper is organised as follows. Section~\ref{sec:lit} reviews related work and develops the hypotheses. Section~\ref{sec:theory} gives the theoretical background and Section~\ref{sec:model} the conceptual model and research design. Section~\ref{sec:compare} contrasts the base and extended models and Section~\ref{sec:setup} describes the data and analysis set-up. Results are discussed in Section~\ref{sec:results} and robustness in Section~\ref{sec:robust}. Section~\ref{sec:case} presents a case study, Section~\ref{sec:limits} the limitations, and Section~\ref{sec:concl} concludes.
+
+% =====================================================================
+\section{Literature Review and Hypotheses Development}\label{sec:lit}
+
+\subsection{AI-generated video detection}
+Early work on synthetic images showed that frozen CLIP features generalise across generators far better than trained CNNs~\cite{ojha2023}. Video detectors extend this to time. DeCoF models frame-to-frame semantic consistency with frozen CLIP features~\cite{ma2025decof}; DeMamba learns spatio-temporal artefacts on the million-scale GenVideo benchmark~\cite{chen2024demamba}; Corvi \emph{et al.}\ train on low-level wavelet artefacts with forensic augmentation~\cite{corvi2025seeing}; and BusterX uses a multimodal language model on its GenBuster-200K set~\cite{wen2025busterx}. GenVidBench shows that cross-generator detection is still hard at scale~\cite{ni2026genvidbench}. D3 is the only training-free method in this group. Its reported strength rests on benchmarks whose real videos are web-compressed and whose generators predate 2024, so its transfer to newer generators is an open question, which gives:
+
+\textbf{H1:} \emph{The replicated D3 keeps its benchmark accuracy on newer open generators (GenBuster).}
+
+\subsection{Sensor noise as physical evidence and its failure modes}
+Photo-response non-uniformity (PRNU) is a stable, camera-specific multiplicative pattern estimated from denoising residuals~\cite{lukas2006,chen2008}; it also works for video once stabilisation is compensated~\cite{mandelli2020}. Diffusion models leave their own, quasi-periodic residual fingerprints~\cite{corvi2023}, and noise-aware transformers exploit them for image detection~\cite{guan2025}. Sensor evidence is, however, fragile on modern phones: in-camera processing breaks PRNU matching~\cite{albisani2021}, portrait mode adds synthetic noise~\cite{vazquez2026}, AI images can match real phone fingerprints~\cite{klier2026}, and PRNU can be transplanted into foreign content~\cite{khan2025}. All of these studies are image-based. Because D3 reads only motion, it has no access to these physical cues, and camera-original footage, especially static scenes where motion is small, is the setting in which a motion cue is least informative:
+
+\textbf{H2:} \emph{On camera-original phone video, with fakes matched in resolution and codec, D3 loses accuracy, mostly on low-motion clips.}
+
+\subsection{Combining the cues}
+In video, a genuine sensor must add independent noise to every frame while its fixed pattern stays locked to the pixel grid, which is a temporal constraint that a single image cannot express. Residual statistics are cheap to compute and need no generator-specific training, so they suit the training-free spirit of D3:
+
+\textbf{H3:} \emph{Sensor-noise consistency features are complementary to D3: D3-N gives a higher AUC than D3 on unseen generators and fewer false positives on camera-original video.}
+
+Sharing platforms re-encode video, which is known to weaken sensor traces~\cite{shullani2017}:
+
+\textbf{H4:} \emph{The noise cue weakens under re-compression (CRF 28/35, WhatsApp, YouTube) more than D3 does.}
+
+Table~\ref{tab:gap} compares 13 recent studies on method, data and remaining gaps. Five gaps follow. \textbf{G1}: video detectors use semantic or motion cues, not sensor physics; \textbf{G2}: they are not tested for false positives on camera-original phone video; \textbf{G3}: the training-free D3 is untested on generators released after 2024 and has not been independently replicated; \textbf{G4}: robustness to platform re-encoding is not reported for video detectors; \textbf{G5}: sensor-noise forensics of AI content is image-only.
+
+\begin{table*}[t]
+\centering
+\caption{Gap-based comparison of recent studies (2021--2026). The base paper is marked $^\star$.}
+\label{tab:gap}
+\scriptsize
+\begin{tabular}{@{}L{2.2cm}cL{3.0cm}L{2.7cm}L{3.6cm}L{3.6cm}@{}}
+\toprule
+Ref. & Year & Method & Data & Key findings & Limitation / gap \\
+\midrule
+Albisani \emph{et al.}~\cite{albisani2021} & 2021 & PRNU verification on recent phones & 22 smartphones, images & False PRNU matches, worst in bokeh mode & Diagnostic, image-only (G5) \\
+Corvi \emph{et al.}~\cite{corvi2023} & 2023 & Residual fingerprint + spectra & GAN and diffusion images & Diffusion leaves quasi-periodic traces & Image-only (G5) \\
+Ojha \emph{et al.}~\cite{ojha2023} & 2023 & Frozen CLIP + linear probe & GAN/diffusion images & Frozen features generalise & Semantic, image-only (G1, G5) \\
+Chen \emph{et al.}~\cite{chen2024demamba} & 2024 & DeMamba, trained & GenVideo, 1M+ videos & Large-scale video benchmark & Web-compressed reals (G2) \\
+Guan \emph{et al.}~\cite{guan2025} & 2025 & Noise-aware Swin transformer & GenImage & Diffusion noise has grid patterns & Image-only, heavy training (G5) \\
+Khan \emph{et al.}~\cite{khan2025} & 2025 & PRNU transfer attack & Camera + AI images & 85.5\% attack success & Image-only (G5) \\
+Ma \emph{et al.}~\cite{ma2025decof} & 2025 & DeCoF, CLIP frame consistency & 964 prompts incl.\ Sora & Temporal beats spatial cues & Semantic cue (G1, G2) \\
+Zheng \emph{et al.}$^\star$~\cite{zheng2025d3} & 2025 & D3, training-free 2nd-order motion & GenVideo, VidProM & 98.46\% mAP, fast & No camera-original test, older generators (G1--G4) \\
+Corvi \emph{et al.}~\cite{corvi2025seeing} & 2025 & Wavelet forensic augmentation & Many generators & Low-level cues generalise & Generator traces, not physics (G1, G2) \\
+Wen \emph{et al.}~\cite{wen2025busterx} & 2025 & MLLM detector + explanation & GenBuster-200K & Explainable detection & Heavy model, web reals (G2) \\
+Ni \emph{et al.}~\cite{ni2026genvidbench} & 2026 & Benchmark, 11 generators & 6.78M videos & Cross-generator still hard & Benchmark only (G2, G4) \\
+Klier \& Baier~\cite{klier2026} & 2026 & PCE sensor matching & Phone + AI images & AI images match phones (up to 100\%) & Image-only (G5) \\
+V\'azquez-Pad\'in \emph{et al.}~\cite{vazquez2026} & 2026 & Model synthetic defocus noise & 10k iPhone images & Portrait mode adds noise & Apple-, image-specific (G5) \\
+\midrule
+\textbf{This work} & 2026 & D3 + temporal sensor-noise features, LR fusion & GenVideo, GenBuster, VISION, FloreView & +16.9 AUC unseen generators, FPR 20.8$\to$3.8\% on phones & Closes G1--G4; G5 in video form \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% =====================================================================
+\section{Theoretical Background}\label{sec:theory}
+
+\subsection{Second-order motion (base model)}
+Let $\mathbf{x}_t=E(I_t)\in\mathbb{R}^{d}$ be the frozen X-CLIP embedding of frame $t$ of a clip with $T$ frames. D3~\cite{zheng2025d3} treats the embedding trajectory as a dynamical system and computes
+\begin{align}
+v_t &= \lVert \mathbf{x}_{t+1}-\mathbf{x}_t \rVert_2, \qquad a_t = v_{t+1}-v_t, \label{eq:d3a}\\
+s_{\mathrm{D3}} &= \operatorname{std}_t(a_t). \label{eq:d3}
+\end{align}
+Real camera motion is irregular, so $a_t$ fluctuates strongly; generated motion is smooth, so $s_{\mathrm{D3}}$ is small. A high $s_{\mathrm{D3}}$ therefore means real.
+
+\subsection{Sensor-noise physics (extension)}
+A frame is modelled as $I_t = I^0_t + I^0_t K + \Theta_t$, where $I^0_t$ is the noise-free scene, $K$ the fixed PRNU pattern of the sensor and $\Theta_t$ temporal noise (shot, read and quantisation noise) that is new in every frame~\cite{chen2008}. With a denoising filter $F$, the residual is
+\begin{equation}
+R_t = I_t - F(I_t) \approx I_t K + \Theta_t . \label{eq:res}
+\end{equation}
+Two consequences follow for genuine video. First, $K$ estimated from different frames should agree (a fixed pattern); second, the temporal part $\Theta_t$ should be largely independent between frames, and its variance should grow with intensity (shot noise). A generator has no sensor, so neither property is guaranteed. Table~\ref{tab:constructs} defines the measured constructs.
+
+\begin{table}[t]
+\centering
+\caption{Construct (feature) definitions. Group A: fixed pattern; B: noise--intensity / temporal; M: motion; D: base model.}
+\label{tab:constructs}
+\scriptsize
+\begin{tabular}{@{}lcL{5.6cm}@{}}
+\toprule
+Feature & Grp & Definition \\
+\midrule
+$S_{FP}$ (fp\_stab) & A & NCC of $\hat K$ from frames 1--16 and 17--32, Eq.~\eqref{eq:sfp} \\
+fp\_peak & A & Peak / median of the power spectrum of $\hat K$ (periodic up-sampling grids) \\
+fp\_flat & A & Spectral flatness of $\hat K$ (white sensor noise is flat) \\
+$T_N$ (tn\_ratio) & B & Share of the residual that is new in each frame, Eq.~\eqref{eq:tn} \\
+res\_std & B & Median residual standard deviation (noise level) \\
+ni\_slope & B & Slope of $\log\sigma^2$ vs.\ $\log\mu$ over 8 intensity bins \\
+$S_{NI}$ (ni\_var) & B & Within-window variability of the noise--intensity curve, Eq.~\eqref{eq:sni} \\
+pix\_motion & M & Median $|F(I_{t+1})-F(I_t)|$, scene motion \\
+d3, d3\_first & D & $-\log s_{\mathrm{D3}}$ and its first-order analogue \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Conceptual Model and Research Design}\label{sec:model}
+
+\subsection{Conceptual model}
+Fig.~\ref{fig:concept} shows the extended model. A clip passes through two training-free branches. The base branch computes the D3 scores of Eqs.~\eqref{eq:d3a}--\eqref{eq:d3}; the new branch extracts the residuals of Eq.~\eqref{eq:res} and the eight features of Table~\ref{tab:constructs}. A logistic regression fuses the ten values into the probability that the clip is generated, and a threshold fixed in advance turns it into a decision. Hypotheses H1--H4 attach to the parts of the model they test.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[data, text width=1.25cm] (clip) at (0,0) {Video clip\\ 32 frames};
+\node[proc, text width=1.55cm] (xclip) at (2.05,0.85) {Frozen X-CLIP embeddings $\mathbf{x}_t$};
+\node[proc, text width=1.3cm] (d3) at (4.05,0.85) {$v_t, a_t$, $s_{\mathrm{D3}}$\\ group D};
+\node[proc, text width=1.55cm] (res) at (2.05,-0.85) {Wavelet residual $R_t$};
+\node[proc, text width=1.3cm] (feat) at (4.05,-0.85) {A fixed pattern\\ B temporal\\ M motion};
+\node[outb, text width=1.45cm] (lr) at (6.15,0) {Logistic regression $p(\text{fake}\mid\mathbf{z})$};
+\node[outb, text width=1.45cm] (thr) at (6.15,-1.45) {Threshold at 5\% FPR};
+\node[data, text width=1.9cm] (cam) at (6.15,1.45) {+cam: camera-original training reals};
+\draw[arr] (clip.north) |- (xclip.west); \draw[arr] (xclip) -- (d3);
+\draw[arr] (clip.south) |- (res.west); \draw[arr] (res) -- (feat);
+\draw[arr] (d3.east) -- (lr.west); \draw[arr] (feat.east) -- (lr.west); \draw[arr] (lr) -- (thr);
+\draw[arr, dashed] (cam) -- (lr);
+\node[hyp, above=0.3mm of xclip] {H1, H2};
+\node[hyp, above left=0.3mm and -2mm of lr] {H3};
+\node[hyp, below=0.3mm of res] {H4};
+\end{tikzpicture}
+\caption{Conceptual model of D3-N. The base model is the upper branch alone; D3-N adds the lower branch and the fusion; D3-N+cam also adds camera-original reals to training. Red labels mark where each hypothesis is tested.}
+\label{fig:concept}
+\end{figure}
+
+\subsection{Model equations}
+The fixed pattern is estimated with the maximum-likelihood estimator of~\cite{chen2008}, Eq.~\eqref{eq:mle}, over a frame set $\mathcal{S}$, then zero-meaned and Wiener-filtered:
+\begin{equation}
+\hat K_{\mathcal{S}} = \frac{\sum_{t\in\mathcal{S}} R_t\, I_t}{\sum_{t\in\mathcal{S}} I_t^2}. \label{eq:mle}
+\end{equation}
+Its stability across two disjoint halves $A$ and $B$ is the normalised cross-correlation
+\begin{equation}
+S_{FP} = \rho\big(\hat K_{A},\hat K_{B}\big). \label{eq:sfp}
+\end{equation}
+The temporal-noise ratio measures how much of the residual is renewed between frames,
+\begin{equation}
+T_N = \operatorname{median}_t \frac{\operatorname{var}(R_{t+1}-R_t)}{\operatorname{var}R_t + \operatorname{var}R_{t+1}}, \label{eq:tn}
+\end{equation}
+which is close to 1 for independent noise and close to 0 for a residual that repeats. With pixels grouped into $K=8$ intensity bins $\mu_k$ and windows $w$ of $L=8$ frames, the noise--intensity variability of the research proposal is
+\begin{equation}
+S_{NI} = \operatorname{median}_w \frac{1}{K}\sum_{k=1}^{K} \frac{\operatorname{std}_{t\in w}\,\sigma_t^2(\mu_k)}{\operatorname{mean}_{t\in w}\,\sigma_t^2(\mu_k)}. \label{eq:sni}
+\end{equation}
+With the standardised feature vector $\tilde{\mathbf{z}}$ (ten values) the fusion is the logistic model of Eq.~\eqref{eq:lr},
+\begin{equation}
+p(\text{fake}\mid\mathbf{z}) = \sigma\big(\mathbf{w}^{\top}\tilde{\mathbf{z}} + b\big), \label{eq:lr}
+\end{equation}
+fitted with $L_2$ penalty $C=1$ and balanced class weights.
+
+\subsection{Research design}
+Fig.~\ref{fig:design} summarises the design. It is a quantitative, experimental comparison of the base and extended models on four datasets under four protocols. Protocol P0 replicates the base paper on GenVideo. P1 is leave-one-generator-out (LOGO) on GenBuster: train on real-train plus three generators, test on real-test plus the held-out one. P2 tests on camera-original clips from phones never used in training (VISION test devices and all of FloreView) against GenBuster test fakes. P3 re-encodes the P2 test set at CRF 28 and 35 and adds the WhatsApp and YouTube copies of VISION. The decision threshold is fixed once at 5\% FPR on out-of-fold training reals (five folds); for D3 it is the 95th percentile of training-real scores.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \n/\x/\t in {gv/0.8/{GenVideo-Val\\ 10 generators}, gb/2.8/{GenBuster\\ 4 generators}, vi/4.8/{VISION\\ 35 phones}, fl/6.8/{FloreView\\ 46 phones}}
+  \node[data, text width=1.5cm] (\n) at (\x,0) {\t};
+\node[proc, text width=4.3cm] (fm) at (4.8,-1.2) {Format matching: 4-s clip, centre crop $256^2$ (no resize), 24 fps, H.264 CRF 23; md5 and device-disjoint splits};
+\node[proc, text width=3.2cm] (fd3) at (1.9,-2.55) {D3 scores (Assignment 2 code, XCLIP-B/16, seed 0)};
+\node[proc, text width=3.0cm] (fn) at (5.75,-2.55) {8 noise features per clip (CPU)};
+\node[outb, text width=7.2cm] (prot) at (3.8,-3.6) {P0 replication $\cdot$ P1 LOGO $\cdot$ P2 unseen phones $\cdot$ P3 CRF 28/35, WhatsApp, YouTube $\cdot$ nested ablation $\cdot$ motion strata};
+\node[outb, text width=7.2cm] (stat) at (3.8,-4.5) {AUC, AP, TPR/FPR at fixed threshold, ASR; bootstrap 95\% CI, DeLong, McNemar};
+\draw[arr] (gv) -- (gv|-fd3.north);
+\foreach \n in {gb,vi,fl} \draw[arr] (\n) -- (\n|-fm.north);
+\draw[arr] (fm.south-|fd3.north east) ++(-0.3,0) -- ++(0,-0.38);
+\draw[arr] (fm.south-|fn.north) -- (fn.north);
+\draw[arr] (fd3.south) -- (fd3.south|-prot.north);
+\draw[arr] (fn.south) -- (fn.south|-prot.north);
+\draw[arr] (prot) -- (stat);
+\end{tikzpicture}
+\caption{Research design. GenVideo is used only for the replication of the base paper (P0, Assignment~2 protocol); all other protocols use format-matched clips.}
+\label{fig:design}
+\end{figure}
+
+% =====================================================================
+\section{Base vs.\ Extended Model}\label{sec:compare}
+Table~\ref{tab:basevsext} contrasts the two models. The extension keeps every element of D3 unchanged, including its code, and adds one branch, one linear fusion and a stricter evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Base model (D3) vs.\ extended model (D3-N / D3-N+cam).}
+\label{tab:basevsext}
+\scriptsize
+\begin{tabular}{@{}L{1.45cm}L{2.95cm}L{3.0cm}@{}}
+\toprule
+Aspect & D3~\cite{zheng2025d3} & D3-N (this work) \\
+\midrule
+Cue & Second-order motion of semantic embeddings & + temporal sensor-noise physics \\
+Inputs & 16 frames, 8 fps, X-CLIP & + 32 grey frames, wavelet residual \\
+Training & None & 10-weight LR (+cam: VISION train-device reals) \\
+Decision & Score ranking & Threshold fixed at 5\% FPR before testing \\
+Real data & Web video (MSR-VTT) & + camera-original, unseen phones \\
+Generators & Pre-2024 (GenVideo) & + CogVideoX, EasyAnimate, Hunyuan, LTX \\
+Robustness & JPEG, blur, noise on frames & H.264 CRF 28/35, WhatsApp, YouTube \\
+Cost & $\approx$1 min / 1000 videos (GPU) & + 1--2 s CPU per clip \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Data and Analysis Setup}\label{sec:setup}
+
+\subsection{Samples}
+Table~\ref{tab:samples} profiles the samples. GenVideo-Val~\cite{chen2024demamba} is used exactly as in the base paper. The new samples are GenBuster-200K~\cite{wen2025busterx} (1{,}000 real web videos and 500 videos from each of four 2024--2025 open generators, drawn with seed 0), VISION~\cite{shullani2017} (35 phones; native, WhatsApp and YouTube versions) and FloreView~\cite{baracchi2023} (46 phones; flat and natural scenes, H.264 and HEVC). Camera-original reals are split by device, so no phone appears in both training and test.
+
+\begin{table}[t]
+\centering
+\caption{Sample profile (clips after screening).}
+\label{tab:samples}
+\scriptsize
+\begin{tabular}{@{}lrrL{3.1cm}@{}}
+\toprule
+Sample & Real & Fake & Role \\
+\midrule
+GenVideo-Val & 10{,}000 & 8{,}574 & P0 replication (10 generators) \\
+GenBuster-200K & 1{,}000 & 2{,}000 & P1, fakes for P2/P3; md5 50/50 split \\
+VISION native & 648 & -- & P2 (276 test-device clips), +cam training \\
+VISION WhatsApp / YouTube & 644 / 621 & -- & P3 shared copies \\
+FloreView & 600 & -- & P2 test only (unseen phones) \\
+\midrule
+P2 test set & 876 & 967 & 276 VISION + 600 FloreView vs.\ GenBuster test fakes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data screening}
+Clips shorter than 32 decodable frames are excluded. One VISION YouTube file is corrupt and was dropped, and four WhatsApp copies fail to decode. The 254 VISION videos stored as \texttt{.mov} or \texttt{.3gp} were included after an initial run that had missed them; the first run is kept for audit. Missing feature values (fewer than three valid intensity bins) are imputed with the training median. Real and fake clips are format-matched (Fig.~\ref{fig:design}) so that the classifier cannot separate them by resolution or codec; a centre crop is used instead of resizing because resampling destroys sensor noise.
+
+\subsection{Configuration and evaluation criteria}
+Table~\ref{tab:config} lists the configuration. AUC is reported with fake as the positive class, as defined in the research proposal; AP for the replication uses the base paper's convention (real positive) so that it is comparable. At the fixed threshold $\tau$ the criteria are given by Eqs.~\eqref{eq:rates}--\eqref{eq:bacc},
+\begin{align}
+\mathrm{FPR}&=\frac{FP}{FP+TN},\qquad \mathrm{TPR}=\frac{TP}{TP+FN}, \label{eq:rates}\\
+\mathrm{BAcc}&=\tfrac12\,(\mathrm{TPR}+1-\mathrm{FPR}), \label{eq:bacc}
+\end{align}
+and the attack success rate of re-encoding, Eq.~\eqref{eq:asr}, is the share of fakes detected on clean clips that are missed after re-encoding,
+\begin{equation}
+\mathrm{ASR}=\frac{\#\{\text{detected clean} \wedge \text{missed re-encoded}\}}{\#\{\text{detected clean}\}}. \label{eq:asr}
+\end{equation}
+AUC differences are tested with DeLong's test~\cite{delong1988}, decisions with the exact McNemar test; the significance level is $\alpha=0.05$.
+
+\begin{table}[t]
+\centering
+\caption{Analysis configuration.}
+\label{tab:config}
+\scriptsize
+\begin{tabular}{@{}L{2.5cm}L{5.0cm}@{}}
+\toprule
+Item & Setting \\
+\midrule
+Software & Python 3.11 (D3, PyTorch, transformers 4.57), Python 3.14 (features, scikit-learn, SciPy), FFmpeg \\
+Hardware & 1$\times$ RTX 4000 Ada GPU (D3), 24 CPU cores (features) \\
+Denoiser & prnu-python wavelet filter, 4 levels, $\sigma=5$ \\
+Classifier & Median imputation, standardisation, LR, $C=1$, balanced \\
+Threshold & 5\% FPR on 5-fold out-of-fold training reals \\
+Confidence intervals & Stratified bootstrap, 1{,}000 resamples \\
+Seeds & 0 for sampling, splits, frames and bootstrap \\
+Significance & $\alpha=0.05$, two-sided \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Replication of the base model (P0)}
+Fig.~\ref{fig:repl} compares the replication with the published numbers. Over three seeds the replicated D3 reaches $97.79\pm0.08$\% mAP against 98.46\% in the paper, with a mean AUC of 96.82\%. Nine of ten generators lie within 0.4 points; WildScrape is 4.4 points lower. The residual gap is explained by the random 3-s frame window, which cannot be recovered from the public code. Six release problems were found: unsatisfiable pinned requirements; an encoder that loads \emph{without weights} under current \texttt{transformers}; a crash on Python 3.14; a JPEG attack that never compresses (quality 99--100 instead of the requested level); undocumented BGR input and ImageNet normalisation; and fragile path handling. In addition, X-CLIP only accepts multiples of eight frames.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_replication.pdf}
+\caption{Replication of D3 on GenVideo-Val: published AP vs.\ our mean over three seeds (error bars: s.d.).}
+\label{fig:repl}
+\end{figure}
+
+\subsection{Newer generators (H1, P1)}
+On the original GenBuster files, the replicated D3 reaches only 79.5\% AP (paper convention) and 69.0\% AUC; on format-matched clips the AUC is 64.8\%. \textbf{H1 is therefore not supported}: the motion cue does not carry over to newer generators. Fig.~\ref{fig:logo} and Table~\ref{tab:logo} give the LOGO results. D3-N improves AUC for every held-out generator, by 12.4 to 28.9 points, all with $p<0.001$. The noise features alone (Noise-LR) are almost as strong, which shows that the gain comes from the noise branch rather than from re-weighting D3.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_logo.pdf}
+\caption{Leave-one-generator-out AUC on GenBuster (P1).}
+\label{fig:logo}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{P1: AUC (\%) on the held-out generator. $p$: DeLong, D3-N vs.\ D3.}
+\label{tab:logo}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Held-out & D3 & Noise-LR & D3-N & $\Delta$ & $p$ \\
+\midrule
+CogVideoX & 56.2 & 67.1 & \best{68.5} & +12.4 & $<$0.001 \\
+EasyAnimate & 69.5 & \best{98.5} & 98.4 & +28.9 & $<$0.001 \\
+HunyuanVideo & 69.1 & 81.8 & \best{82.5} & +13.4 & $<$0.001 \\
+LTX-Video & 58.2 & 70.8 & \best{71.1} & +12.9 & $<$0.001 \\
+\midrule
+Mean & 63.2 & 79.5 & \best{80.1} & +16.9 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Camera-original video from unseen phones (H2, H3, P2)}
+Table~\ref{tab:p2} and Fig.~\ref{fig:roc} report the main test. D3 is below chance (AUC 47.2\%) and its pre-fixed threshold produces a 20.8\% FPR instead of the intended 5\%. \textbf{H2 is supported}: the failure is worst for static content (VISION ``still'' 37\% FPR, FloreView flat scenes 76\%, Fig.~\ref{fig:fpr}), where there is little motion to measure. D3-N trained on web reals reaches 80.7\% AUC; adding camera-original reals from other phones (D3-N+cam) gives 85.3\% (95\% CI 83.5--86.9) with a 3.8\% FPR, close to its target. All three comparisons in Table~\ref{tab:p2tests} are significant under both DeLong and McNemar tests. \textbf{H3 is supported with a qualification}: noise and D3 are not complementary in the sense of adding up. Without camera reals, D3-N is slightly worse than Noise-LR (80.7\% vs.\ 83.3\%), and the D3 weights in the fusion are small; the noise features replace, rather than complement, the motion cue.
+
+\begin{table}[t]
+\centering
+\caption{P2: unseen phones (876 real, 967 fake). TPR/FPR at the threshold fixed at 5\% FPR before testing.}
+\label{tab:p2}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & AUC & 95\% CI & TPR & FPR & BAcc \\
+\midrule
+D3 & 47.2 & 44.7--49.9 & 15.7 & 20.8 & 47.5 \\
+Noise-LR & 83.3 & 81.6--85.1 & 41.5 & 4.6 & 68.5 \\
+D3-N & 80.7 & 78.7--82.5 & 43.2 & 7.2 & 68.0 \\
+D3-N+cam & \best{85.3} & 83.5--86.9 & \best{44.2} & \best{3.8} & \best{70.2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{P2 significance tests (AUC difference in points).}
+\label{tab:p2tests}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison & $\Delta$AUC & $p$ DeLong & $p$ McNemar \\
+\midrule
+D3-N vs.\ D3 & +33.4 & $<10^{-100}$ & $<10^{-60}$ \\
+D3-N+cam vs.\ D3 & +38.0 & $<10^{-100}$ & $<10^{-60}$ \\
+D3-N+cam vs.\ D3-N & +4.6 & $<10^{-13}$ & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\columnwidth]{figures/fig_roc.pdf}
+\caption{ROC curves on unseen phones (P2); AUC in brackets.}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_confusion.pdf}
+\caption{Confusion matrices on unseen phones at the pre-fixed threshold (counts and row percentages).}
+\label{fig:conf}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_fpr_groups.pdf}
+\caption{False-positive rate per capture group (clip count in brackets).}
+\label{fig:fpr}
+\end{figure}
+
+The confusion matrices (Fig.~\ref{fig:conf}) show where errors remain. D3-N+cam misclassifies 33 of 876 real clips but still misses 540 of 967 fakes. Fig.~\ref{fig:feat} explains why the method works. The temporal-noise ratio $T_N$ is near 1 for camera clips, as independent sensor noise predicts, and near 0 for many generated clips, whose residual repeats from frame to frame; it is the strongest single feature (AUC 85.4\% when inverted). Contrary to a naive reading of PRNU, \emph{high} fixed-pattern stability $S_{FP}$ indicates a fake (AUC 79.3\%): a generator's residual is a stable, smooth texture, whereas a phone's fixed pattern is weak in a 32-frame, 256$\times$256 crop compared with its temporal noise. This agrees with the warning in~\cite{klier2026} that stability alone is not evidence of authenticity.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_features.pdf}
+\caption{Distribution of the two strongest noise features by source.}
+\label{fig:feat}
+\end{figure}
+
+\subsection{Re-encoding and sharing platforms (H4, P3)}
+Fig.~\ref{fig:rob} shows that re-encoding the test clips at CRF 28 and 35 does not reduce the AUC of any noise-based method (D3-N+cam: 85.3, 86.0, 85.7\%), and the ASR of D3-N+cam at CRF 35 is 5.4\% against 57.2\% for D3. \textbf{H4 is not supported} for H.264 re-encoding, probably because the format-matched clips are already compressed at CRF 23 and the features read temporal statistics rather than the fine pattern. Platform copies are harder: on WhatsApp versions the FPR of D3-N+cam rises from 4.7\% to 10.6\%, while YouTube copies stay at 4.7\%. D3 remains at 22--28\% FPR on all three.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_robustness.pdf}
+\caption{Left: AUC on the P2 test set re-encoded at increasing CRF. Right: FPR on VISION test devices for native, WhatsApp and YouTube copies.}
+\label{fig:rob}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses results.}
+\label{tab:hyp}
+\scriptsize
+\begin{tabular}{@{}lL{4.0cm}l@{}}
+\toprule
+H & Evidence & Result \\
+\midrule
+H1 & D3 AUC 69.0\% on GenBuster originals & Not supported \\
+H2 & D3 AUC 47.2\% on phones; still/flat FPR 37--76\% & Supported \\
+H3 & +16.9 (P1), +38.0 (P2) AUC; FPR 3.8\%; $p<0.001$ & Supported (qualified) \\
+H4 & No AUC loss at CRF 35; WhatsApp FPR 10.6\% & Not supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hyp} summarises the four hypotheses.
+
+% =====================================================================
+\section{Robustness Analysis}\label{sec:robust}
+
+\subsection{Nested model comparison}
+Each component of D3-N was removed or used alone (Table~\ref{tab:abl}, Fig.~\ref{fig:abl}). Inside a learned model the D3 features remain near chance on phones (50.6\%). The temporal group B is the single most useful component on phones (85.7\%), and the fixed-pattern group A adds little on top of it. Removing motion (M) from D3-N costs 2.0 points in P1 and 0.8 points in P2+cam, so the method does not rely on motion.
+
+\begin{table}[t]
+\centering
+\caption{Nested models: AUC (\%) for unseen generators (P1 mean) and unseen phones (P2, web-trained / +cam).}
+\label{tab:abl}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Features & P1 & P2 & P2+cam \\
+\midrule
+D3 score (no training) & 63.2 & 47.2 & 47.2 \\
+D3 features in LR (D) & 65.0 & 49.7 & 50.6 \\
+Motion only (M) & 76.1 & 78.9 & 78.9 \\
+Fixed pattern (A) & 65.9 & 73.0 & 75.1 \\
+Noise--intensity / temporal (B) & 76.6 & \best{86.1} & \best{85.7} \\
+Noise, no motion (A+B) & 76.7 & 84.1 & 84.5 \\
+Noise-LR (A+B+M) & 79.5 & 83.3 & 85.0 \\
+D3-N without motion (A+B+D) & 78.1 & 80.3 & 84.4 \\
+D3-N (A+B+M+D) & \best{80.1} & 80.7 & 85.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_ablation.pdf}
+\caption{Nested-model robustness: AUC of every variant on unseen generators and unseen phones.}
+\label{fig:abl}
+\end{figure}
+
+\subsection{Alternative specification: motion-matched strata}
+Generated clips move less than real ones, so motion alone reaches 76--79\% AUC and could be a shortcut. The test sets were therefore split into motion quartiles (Table~\ref{tab:strata}). Within quartiles, motion alone falls to 45--70\%, while the noise features without motion keep 61.8--94.9\% AUC. They are strongest on the stillest camera clips (Q1: 94.9\% vs.\ 19.4\% for D3), which is exactly where D3 fails.
+
+\begin{table}[t]
+\centering
+\caption{AUC (\%) within motion quartiles of the P2 test set.}
+\label{tab:strata}
+\scriptsize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Quartile (real/fake) & D3 & Motion & Noise (A+B) & D3-N \\
+\midrule
+Q1 least (104/357) & 19.4 & 63.6 & \best{94.9} & 89.0 \\
+Q2 (131/330) & 34.6 & 52.4 & \best{76.1} & 62.6 \\
+Q3 (245/215) & 39.7 & 59.8 & \best{61.8} & 56.0 \\
+Q4 most (396/65) & 30.7 & 70.2 & \best{76.3} & 71.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Practical Implications and Case Study}\label{sec:case}
+Consider a news-verification desk that receives clips forwarded through WhatsApp (Fig.~\ref{fig:case}). Every clip is format-normalised and scored by D3-N+cam at the threshold fixed in advance, and only flagged clips go to a human analyst for provenance checks. With the measured rates, 1{,}000 genuine WhatsApp clips produce about 106 flags with D3-N+cam against about 277 with D3, which reduces analyst load by 62\%. Among 1{,}000 generated clips, D3-N+cam catches about 440 and D3 about 160. The detector is therefore a triage tool: it removes most genuine footage from the queue and catches a large share of fakes, but a pass is not proof of authenticity. Because the method runs on a CPU in 1--2~s per clip and its ten weights are readable, a desk can audit why a clip was flagged (for example, a temporal-noise ratio far below that of camera video).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[data, text width=1.6cm] (in) {Forwarded clip (WhatsApp)};
+\node[proc, right=of in, text width=1.6cm] (norm) {Crop $256^2$, 24 fps, 32 frames};
+\node[proc, right=of norm, text width=1.6cm] (score) {D3-N+cam score $p$};
+\node[outb, below=5mm of score, text width=1.6cm] (dec) {$p>\tau$ ?\\ ($\tau$: 5\% FPR)};
+\node[box, left=6mm of dec, text width=1.9cm, fill=red!15] (an) {Flag: analyst + provenance check};
+\node[box, below=4mm of dec, text width=2.6cm, fill=green!10] (ok) {Low priority (not proof of authenticity)};
+\draw[arr] (in) -- (norm); \draw[arr] (norm) -- (score); \draw[arr] (score) -- (dec);
+\draw[arr] (dec) -- node[above, font=\tiny]{yes} (an); \draw[arr] (dec) -- node[right, font=\tiny]{no} (ok);
+\node[box, fill=gray!8, text width=2.3cm, align=left, font=\tiny, below=4mm of an] {Measured rates:\\ 1000 genuine WhatsApp clips $\to$ 106 flags (D3: 277)\\ 1000 fakes $\to$ 440 caught (D3: 160)};
+\end{tikzpicture}
+\caption{Case study: triage of forwarded clips in a news-verification workflow.}
+\label{fig:case}
+\end{figure}
+
+% =====================================================================
+\section{Limitations and Threats to Validity}\label{sec:limits}
+\emph{Construct validity.} At the 5\% FPR operating point more than half the fakes are missed (TPR 44\%), so the method is a triage aid, not a verdict. \emph{Internal validity.} Format matching removes resolution and codec differences, but a generator-specific content bias cannot be excluded; motion strata address the strongest known confound. \emph{External validity.} The fakes come from four open generators at their default settings; closed systems (Sora, Veo, Kling) and deliberate noise-injection attacks, planned in the research proposal, were not tested, and the self-recorded night and portrait-mode videos of the proposal were not collected. FPR rises on WhatsApp copies. GenVideo was used only to replicate the base model, because its real class is web video. \emph{Conclusion validity.} Tests are on 876 real and 967 fake clips with bootstrap intervals; the improvement of D3-N+cam over D3-N relies on the VISION training devices and may differ for other camera populations.
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:concl}
+A careful replication confirms D3's benchmark result within 0.7 mAP points but also shows that it does not transfer to newer generators (AUC 69.0\%) or to camera-original phone video (47.2\%, with a 20.8\% FPR). Adding eight training-free sensor-noise consistency features, of which the temporal renewal of noise is the most informative, raises AUC to 80.1\% on unseen generators and 85.3\% on unseen phones, with an FPR of 3.8\% at a threshold fixed in advance. The gains hold under re-encoding and within motion-matched strata. Future work will test noise-injection attacks, closed generators and computational-photography modes, and will raise the true-positive rate at low FPR, for example with longer clips or per-region residual statistics.
+
+\section*{Data and Code Availability}
+Code, per-clip features, scores and figure scripts are in the accompanying archive; \texttt{a3/run\_a3.sh} regenerates every table and \texttt{research\_paper/paper\_figures.py} every result figure. Datasets are public and must be obtained from their owners.
+
+\section*{Acknowledgment}
+Generative AI assistance (Anthropic Claude) was used for code development and debugging, figure scripting, LaTeX preparation and drafting of text, which the author reviewed and revised. All experiments were run by the author on the author's data pipeline.
+
+\section*{Contribution Statement}
+Talha Aslam: conceptualisation, methodology, software, data curation, investigation, formal analysis, visualisation, writing (original draft, review and editing).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

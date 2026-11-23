@@ -1,0 +1,5 @@
+3000 videos; skipped (<8 frames): {}
+1000/3000  107s
+2000/3000  213s
+3000/3000  319s
+saved a3/results/d3_gborig.csv: 3000 videos in 319.2s (106.4s per 1000 videos, incl. JPEG decoding)

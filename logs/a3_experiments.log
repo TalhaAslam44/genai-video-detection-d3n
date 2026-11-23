@@ -1,0 +1,136 @@
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/i248067/PRNU-Research/.venv, got /home/i248067/PRNU-Research/genai_a2_d3/../.venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/i248067/PRNU-Research/.venv, got /home/i248067/PRNU-Research/genai_a2_d3/../.venv
+== H1
+      Generator  AP orig  AUC orig  AP matched  AUC matched
+0     CogVideoX    76.70     64.25       72.35        57.93
+1   EasyAnimate    83.82     76.06       80.25        71.01
+2  HunyuanVideo    82.37     74.63       80.98        70.55
+3     LTX-Video    75.06     60.94       74.72        59.68
+4          Mean    79.49     68.97       77.08        64.80
+
+== P1
+      Generator   n_test     D3  Noise-LR   D3-N   dAUC  p_DeLong
+0     CogVideoX  496/238  56.18     67.05  68.53  12.35       0.0
+1   EasyAnimate  496/232  69.49     98.50  98.43  28.93       0.0
+2  HunyuanVideo  496/246  69.09     81.80  82.46  13.37       0.0
+3     LTX-Video  496/251  58.20     70.76  71.13  12.93       0.0
+4          Mean           63.24     79.53  80.14  16.90       NaN
+
+== P2
+     Method    AUC         CI  AUC VISION (test devices)  AUC FloreView    TPR    FPR   BAcc
+0        D3  47.24  44.7-49.9                      48.10          46.84  15.72  20.78  47.47
+1  Noise-LR  83.32  81.6-85.1                      76.57          86.43  41.47   4.57  68.45
+2      D3-N  80.66  78.7-82.5                      72.40          84.46  43.23   7.19  68.02
+3  D3-N+cam  85.26  83.5-86.9                      84.09          85.79  44.16   3.77  70.20
+
+== P2 tests
+         Comparison   dAUC      z  p_DeLong  only A correct  only B correct  p_McNemar
+0        D3-N vs D3  33.42  24.91       0.0              71             456        0.0
+1    D3-N+cam vs D3  38.02  26.81       0.0              87             511        0.0
+2  D3-N+cam vs D3-N   4.60   7.49       0.0              60              99        0.0
+
+== P2 FPR
+             Group    n     D3  Noise-LR   D3-N  D3-N+cam
+0     VISION still   89  37.08      8.99  15.73     12.36
+1      VISION move  101  23.76      5.94   9.90      1.98
+2    VISION panrot   86  16.28      9.30  18.60      0.00
+3  FloreView H.264  411  17.03      2.92   4.14      2.68
+4   FloreView HEVC  189  21.69      3.17   3.17      4.76
+5   FloreView Flat   75  76.00      9.33  14.67      0.00
+6    FloreView Nat  525  10.29      2.10   2.29      3.81
+
+== coef
+      feature  D3-N  D3-N+cam
+0     fp_stab -0.32     -0.12
+1     fp_peak  0.06      0.14
+2     fp_flat  0.53      0.57
+3    tn_ratio -0.55     -1.21
+4     res_std  0.73      0.30
+5    ni_slope  0.20      0.19
+6      ni_var  0.76      0.17
+7  pix_motion -1.71     -0.57
+8          d3 -0.18     -0.39
+9    d3_first  0.63      0.34
+
+== P3
+  Condition     n  AUC D3  FPR D3  TPR D3  AUC Noise-LR  FPR Noise-LR  TPR Noise-LR  AUC D3-N  FPR D3-N  TPR D3-N  AUC D3-N+cam  FPR D3-N+cam  TPR D3-N+cam  ASR D3  ASR Noise-LR  ASR D3-N  ASR D3-N+cam
+0    CRF 23  1843   47.24   20.78   15.72         83.32          4.57         41.47     80.66      7.19     43.23         85.26          3.77         44.16     NaN           NaN       NaN           NaN
+1    CRF 28  1843   49.47   20.43   15.51         86.11          3.88         44.05     83.33      5.25     45.29         86.02          4.11         45.29   46.05          2.00      5.26          4.68
+2    CRF 35  1843   50.56   15.07   13.34         85.43          6.51         47.57     83.63      6.74     48.50         85.72          4.57         49.43   57.24          3.24      5.98          5.39
+
+== P3 shared
+          Real set    n     D3  Noise-LR   D3-N  D3-N+cam
+0    VISION native  276  25.72      7.97  14.49      4.71
+1  VISION WhatsApp  274  27.74     12.77  17.15     10.58
+2   VISION YouTube  258  22.48      7.75   8.14      4.65
+
+== Ablation
+                         Features  P1 mean AUC (LOGO)  P2 AUC (web-trained)  P2 AUC (+cam)
+0          D3 score (no training)               63.24                 47.24          47.24
+1           D3 features in LR (D)               65.02                 49.74          50.64
+2                 Motion only (M)               76.14                 78.87          78.87
+3               Fixed pattern (A)               65.86                 73.05          75.08
+4  Noise-intensity / temporal (B)               76.56                 86.05          85.67
+5          Noise, no motion (A+B)               76.75                 84.10          84.54
+6                Noise-LR (A+B+M)               79.53                 83.32          84.99
+7     D3-N without motion (A+B+D)               78.15                 80.29          84.42
+8                  D3-N (A+B+M+D)               80.14                 80.66          85.26
+
+== Single
+      Feature  GenBuster test  Camera test (P2)
+0     fp_stab           68.05             79.33
+1     fp_peak           38.85             50.49
+2     fp_flat           53.97             37.94
+3    tn_ratio           24.04             14.57
+4     res_std           54.64             37.59
+5    ni_slope           58.04             67.42
+6      ni_var           37.65             40.66
+7  pix_motion           24.11             21.13
+8          d3           63.18             47.24
+9    d3_first           64.97             49.61
+
+== Strata
+           Test set    Motion quartile n real/fake     D3  Motion only (M)  Noise, no motion (A+B)   D3-N
+0    GenBuster test  Q1 (least motion)      25/341  54.52            44.81                   67.34  70.90
+1    GenBuster test                 Q2      84/282  54.56            65.21                   68.43  72.93
+2    GenBuster test                 Q3     181/184  55.37            60.34                   67.78  77.38
+3    GenBuster test   Q4 (most motion)     206/160  52.68            51.46                   73.37  74.33
+4  Camera test (P2)  Q1 (least motion)     104/357  19.42            63.56                   94.85  89.03
+5  Camera test (P2)                 Q2     131/330  34.65            52.41                   76.11  62.64
+6  Camera test (P2)                 Q3     245/215  39.68            59.81                   61.82  55.95
+7  Camera test (P2)   Q4 (most motion)      396/65  30.73            70.17                   76.27  71.24
+
+{
+ "counts": {
+  "floreview": 600,
+  "gb_cogvideox": 500,
+  "gb_easyanimate": 500,
+  "gb_hunyuanvideo": 500,
+  "gb_ltxvideo": 500,
+  "gb_real": 1000,
+  "vision": 648,
+  "vision_wa": 644,
+  "vision_yt": 621
+ },
+ "counts_p2_test": {
+  "vision": 276,
+  "floreview": 600,
+  "fake": 967
+ },
+ "counts_train": {
+  "web": 1537,
+  "cam": 1909
+ },
+ "feature_corr_with_label": {
+  "fp_stab": 0.37456420109037775,
+  "fp_peak": -0.13246213500649645,
+  "fp_flat": -0.02213806408567671,
+  "tn_ratio": -0.5145633717168866,
+  "res_std": 0.019913898387186914,
+  "ni_slope": 0.2057686391226598,
+  "ni_var": -0.23944892060336878,
+  "pix_motion": -0.3885582510594951,
+  "d3": 0.04994422451478697,
+  "d3_first": 0.07703139804514517
+ }
+}

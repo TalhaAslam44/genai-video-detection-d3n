@@ -1,0 +1,17 @@
+.venv/
+.venv311/
+__pycache__/
+# upstream code: cloned separately (see README)
+official_D3/
+# third-party paper PDF (copyrighted) and extracted text
+paper/
+# build artefacts and packaged copies
+submission/
+research_paper/*.aux
+research_paper/*.bbl
+research_paper/*.blg
+research_paper/*.fdb_latexmk
+research_paper/*.fls
+research_paper/*.log
+research_paper/*.out
+research_paper/main.pdf

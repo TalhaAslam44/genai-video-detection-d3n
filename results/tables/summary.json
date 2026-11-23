@@ -1,0 +1,73 @@
+{
+  "main": {
+    "mAP_mean": 97.78641343975251,
+    "mAP_std": 0.07601725638467073,
+    "mAUC_mean": 96.82358502751957,
+    "ci_ap_s0": [
+      97.39539579170501,
+      98.09147953253762
+    ],
+    "ci_auc_s0": [
+      96.07256821058247,
+      97.33007032378954
+    ]
+  },
+  "full_data_mAP": 99.73407611105239,
+  "cap_sampling_mAP": [
+    97.97233410187809,
+    0.1590221319874982,
+    97.686623010512,
+    98.30476490167679
+  ],
+  "counts": {
+    "Crafter": 1398,
+    "Gen2": 1380,
+    "HotShot": 700,
+    "Lavie": 1400,
+    "ModelScope": 700,
+    "MoonValley": 626,
+    "MorphStudio": 700,
+    "Show_1": 700,
+    "Sora": 56,
+    "WildScrape": 914,
+    "real_MSRVTT": 10000
+  },
+  "timing_s_per_1000": {
+    "CLIP-16_s0": 54.4,
+    "CLIP-32_s0": 14.2,
+    "DINO-base_s0": 68.1,
+    "DINO-large_s0": 219.9,
+    "EfficientNet-b4_s0": 17.2,
+    "MobileNet-v3_blur1": 4.5,
+    "MobileNet-v3_blur2": 4.5,
+    "MobileNet-v3_blur3": 4.5,
+    "MobileNet-v3_blur4": 4.6,
+    "MobileNet-v3_jpeg60": 4.7,
+    "MobileNet-v3_jpeg70": 4.7,
+    "MobileNet-v3_jpeg80": 4.7,
+    "MobileNet-v3_jpeg90": 4.8,
+    "MobileNet-v3_s0": 4.4,
+    "ResNet-18_s0": 4.7,
+    "VGG-16_s0": 26.0,
+    "XCLIP-16_blur1": 61.2,
+    "XCLIP-16_blur2": 61.1,
+    "XCLIP-16_blur3": 62.0,
+    "XCLIP-16_blur4": 61.7,
+    "XCLIP-16_jpeg60": 61.7,
+    "XCLIP-16_jpeg70": 61.6,
+    "XCLIP-16_jpeg80": 61.7,
+    "XCLIP-16_jpeg90": 62.0,
+    "XCLIP-32_s0": 16.3,
+    "ext_xclip16_seed0": 65.9,
+    "xclip16_f8": 36.2,
+    "xclip16_rgb": 61.7,
+    "xclip16_s0": 66.3,
+    "xclip16_s1": 61.0,
+    "xclip16_s2": 61.0
+  },
+  "ext_auc_by_motion": {
+    "move": 48.850604259170915,
+    "panrot": 48.99337613217875,
+    "still": 27.066415123263234
+  }
+}

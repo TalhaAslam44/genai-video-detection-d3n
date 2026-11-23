@@ -1,0 +1,10 @@
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  5s
+2000/8396  9s
+3000/8396  15s
+4000/8396  18s
+5000/8396  24s
+6000/8396  28s
+7000/8396  33s
+8000/8396  38s
+saved results/genvideo/MobileNet-v3_jpeg90.csv: 8396 videos in 40.0s (4.8s per 1000 videos, incl. JPEG decoding)

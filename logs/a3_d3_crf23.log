@@ -1,0 +1,7 @@
+5513 videos; skipped (<8 frames): {}
+1000/5513  107s
+2000/5513  213s
+3000/5513  319s
+4000/5513  425s
+5000/5513  531s
+saved a3/results/d3_crf23.csv: 5513 videos in 585.2s (106.1s per 1000 videos, incl. JPEG decoding)

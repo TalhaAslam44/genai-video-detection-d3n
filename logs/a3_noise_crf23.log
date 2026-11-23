@@ -1,0 +1,5 @@
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/i248067/PRNU-Research/.venv, got /home/i248067/PRNU-Research/genai_a2_d3/../.venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/i248067/PRNU-Research/.venv, got /home/i248067/PRNU-Research/genai_a2_d3/../.venv
+/home/i248067/PRNU-Research/third_party/prnu-python/prnu/functions.py:340: RuntimeWarning: invalid value encountered in divide
+  x = x * noise_var / (coef_var_min + noise_var)
+crf23: 5513 clips, 0 errors -> a3/results/noise_crf23.csv

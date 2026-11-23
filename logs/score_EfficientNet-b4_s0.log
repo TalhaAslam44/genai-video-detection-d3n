@@ -1,0 +1,10 @@
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  21s
+2000/8396  31s
+3000/8396  52s
+4000/8396  64s
+5000/8396  84s
+6000/8396  98s
+7000/8396  118s
+8000/8396  137s
+saved results/genvideo/EfficientNet-b4_s0.csv: 8396 videos in 144.5s (17.2s per 1000 videos, incl. JPEG decoding)

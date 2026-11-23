@@ -1,0 +1,34 @@
+{
+ "counts": {
+  "floreview": 600,
+  "gb_cogvideox": 500,
+  "gb_easyanimate": 500,
+  "gb_hunyuanvideo": 500,
+  "gb_ltxvideo": 500,
+  "gb_real": 1000,
+  "vision": 648,
+  "vision_wa": 644,
+  "vision_yt": 621
+ },
+ "counts_p2_test": {
+  "vision": 276,
+  "floreview": 600,
+  "fake": 967
+ },
+ "counts_train": {
+  "web": 1537,
+  "cam": 1909
+ },
+ "feature_corr_with_label": {
+  "fp_stab": 0.37456420109037775,
+  "fp_peak": -0.13246213500649645,
+  "fp_flat": -0.02213806408567671,
+  "tn_ratio": -0.5145633717168866,
+  "res_std": 0.019913898387186914,
+  "ni_slope": 0.2057686391226598,
+  "ni_var": -0.23944892060336878,
+  "pix_motion": -0.3885582510594951,
+  "d3": 0.04994422451478697,
+  "d3_first": 0.07703139804514517
+ }
+}

@@ -1,0 +1,7 @@
+5353 videos; skipped (<8 frames): {'VISION_native': 2, 'VISION_YT': 1}
+1000/5353  71s
+2000/5353  142s
+3000/5353  213s
+4000/5353  256s
+5000/5353  327s
+saved results/ext/xclip16_seed0.csv: 5353 videos in 352.7s (65.9s per 1000 videos, incl. JPEG decoding)

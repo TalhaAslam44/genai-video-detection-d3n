@@ -1,0 +1,10 @@
+8396 videos; skipped (<8 frames): {'WildScrape': 10}
+1000/8396  17s
+2000/8396  27s
+3000/8396  43s
+4000/8396  54s
+5000/8396  70s
+6000/8396  82s
+7000/8396  98s
+8000/8396  113s
+saved results/genvideo/CLIP-32_s0.csv: 8396 videos in 119.5s (14.2s per 1000 videos, incl. JPEG decoding)

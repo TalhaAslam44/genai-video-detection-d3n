@@ -1,0 +1,4 @@
+,mAP,mean AUC
+"Official (BGR, 16 frames)",97.74,96.71
+RGB input,97.63,96.61
+8 frames,97.82,96.83
