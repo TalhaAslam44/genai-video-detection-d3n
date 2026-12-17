@@ -1,0 +1,8 @@
+results/*.npz
+results/.models/
+*.aux
+*.log
+*.blg
+*.fls
+*.fdb_latexmk
+*.out

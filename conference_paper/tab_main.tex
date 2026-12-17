@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Main results. P1: mean leave-one-generator-out AUC (\%). P2: unseen phones (876 real, 967 fake); TPR and FPR (\%) at the threshold set for a nominal 5\% FPR before testing. \emph{Web}: trained on web reals; \emph{recal.}: same model, threshold re-set on 372 camera reals of the training phones; \emph{+cam}: retrained with them. FPRs within 2 points of the 5\% target are underlined.}
+\label{tab:main}
+\scriptsize
+\begin{tabular}{@{}lr|rrr|rr|rrr@{}}
+\toprule
+ & P1 & \multicolumn{3}{c|}{P2, web training} & \multicolumn{2}{c|}{P2, recal.} & \multicolumn{3}{c}{P2, +cam training} \\
+Method & AUC & AUC & TPR & FPR & TPR & FPR & AUC & TPR & FPR \\
+\midrule
+D3~\cite{zheng2025d3} & 63.2 & 47.2 & 15.7 & 20.8 & 2.3 & \underline{3.8} & -- & -- & -- \\
+CLIP-LP & 98.1 & 86.9 & 93.9 & 41.6 & 51.4 & \underline{6.8} & 97.8 & 94.5 & 9.4 \\
+CLIP-$\Delta$ & 97.8 & 86.8 & 93.2 & 42.6 & 45.8 & \underline{4.0} & 98.5 & 93.4 & \underline{5.4} \\
+DINOv2-LP & 96.4 & 90.0 & 91.6 & 35.8 & 63.5 & \underline{6.1} & 98.0 & 92.7 & \underline{6.5} \\
+X-CLIP-LP & 95.3 & 82.5 & 80.1 & 35.0 & 53.6 & 9.0 & 96.9 & 79.5 & \underline{3.4} \\
+\textbf{SNC (ours)} & 79.5 & 83.3 & 41.5 & \underline{4.6} & 25.1 & 1.0 & 85.0 & 44.9 & \underline{4.6} \\
+D3+SNC & 80.1 & 80.7 & 43.2 & 7.2 & 17.3 & 1.4 & 85.3 & 44.2 & \underline{3.8} \\
+CLIP+SNC & 98.2 & 90.1 & 95.0 & 36.6 & 50.4 & 2.7 & 98.2 & 95.8 & 9.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}

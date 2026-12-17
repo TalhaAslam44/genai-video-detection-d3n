@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Re-encoding and sharing (P3). AUC (\%) of the P2 test set re-encoded with H.264, and FPR (\%) at the nominal 5\% threshold on the VISION test-device reals in native, WhatsApp and YouTube versions.}
+\label{tab:p3}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l|rrr|rrr@{}}
+\toprule
+ & \multicolumn{3}{c|}{AUC at CRF} & \multicolumn{3}{c}{FPR on VISION} \\
+Method & 23 & 28 & 35 & native & WhatsApp & YouTube \\
+\midrule
+D3 & 47.2 & 49.5 & 50.6 & 25.7 & 27.7 & 22.5 \\
+CLIP-LP & 86.9 & 83.3 & 80.7 & 53.6 & 48.9 & 38.8 \\
+DINOv2-LP & 90.0 & 87.6 & 85.0 & 38.8 & 40.5 & 33.7 \\
+X-CLIP-LP & 82.5 & 79.6 & 76.3 & 42.8 & 41.6 & 35.7 \\
+\textbf{SNC (ours)} & 83.3 & 86.1 & 85.4 & 8.0 & 12.8 & 7.8 \\
+X-CLIP-LP+cam & 96.9 & 95.9 & 94.0 & 3.3 & 1.5 & 1.6 \\
+DINOv2-LP+cam & 98.0 & 97.3 & 96.0 & 4.0 & 6.2 & 3.9 \\
+\textbf{SNC+cam} & 85.0 & 85.7 & 85.4 & 4.3 & 10.9 & 4.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

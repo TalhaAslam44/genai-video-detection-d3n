@@ -1,0 +1,260 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+% ---- double-blind switch: \blindtrue for review, \blindfalse for the camera-ready version
+\newif\ifblind
+\blindfalse
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, fill=white},
+  data/.style={box, fill=blue!6},
+  proc/.style={box, fill=orange!10},
+  outb/.style={box, fill=red!8},
+  arr/.style={-{Stealth[length=4pt]}, thick},
+}
+
+\begin{document}
+
+\title{Calibrated on the Web, Wrong on the Phone:\\Sensor-Noise Consistency for AI-Generated Video Detection on Camera-Original Footage}
+
+\ifblind
+\author{\IEEEauthorblockN{Anonymous Authors}\IEEEauthorblockA{Paper under double-blind review}}
+\else
+\author{\IEEEauthorblockN{Talha Aslam}
+\IEEEauthorblockA{\textit{Department of Artificial Intelligence and Data Science}\\
+\textit{National University of Computer and Emerging Sciences (FAST-NUCES)}\\
+Islamabad, Pakistan}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Detectors of AI-generated video are trained and calibrated on real videos collected from the web, yet in practice they are asked to judge clips recorded by phones. We show that this shift in the \emph{real} class, and not only the arrival of new generators, breaks current detectors. We first replicate the training-free detector D3 (ICCV 2025) and reach $97.79\pm0.08$\% mAP on GenVideo (reported: 98.46\%). On 876 camera-original clips from 81 phones never seen in training, against fakes from four recent open generators with matched resolution and codec, D3 falls to 47.2\% AUC. Linear probes on frozen CLIP, DINOv2 and X-CLIP features rank these clips much better (82.5--90.0\% AUC), but their decision thresholds do not transfer: set for a 5\% false-positive rate (FPR) on web reals, they flag 35--43\% of genuine phone clips and up to 100\% of flat-scene clips. We propose eight training-free sensor-noise consistency (SNC) statistics that test whether a clip's noise residual is renewed from frame to frame, as a camera sensor requires. Trained on the same web data, SNC reaches 83.3\% AUC and, unlike every other detector tested, keeps its FPR at the nominal level (4.6\% at a 5\% target), including on static scenes and after H.264 re-encoding. When camera-original reals are available for training or recalibration, the foundation-feature probes become the stronger detectors (up to 98.5\% AUC). The results argue for reporting false-positive rates on camera-original video, and they identify sensor physics as a calibration-robust cue for detectors that must be deployed without such data.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI-generated video detection, video forensics, sensor pattern noise, calibration, domain shift, reproducibility
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+Text-to-video models such as CogVideoX~\cite{yang2025cogvideox}, HunyuanVideo~\cite{kong2024hunyuan} and LTX-Video~\cite{hacohen2024ltx} now produce clips that are hard to tell from camera footage, and detection has become a forensic task with real consequences. A detector that wrongly labels a genuine eyewitness recording as generated harms the person who filmed it and the organisation that relied on the verdict. The false-positive rate (FPR) on genuine footage is therefore as important as the detection rate.
+
+Benchmarks for AI-generated video, however, draw their real class from web collections~\cite{chen2024demamba,wen2025busterx,ni2026genvidbench}. Web videos have been edited, rescaled and re-encoded, often several times, whereas footage that reaches a verification desk is frequently close to camera-original. Most detectors are evaluated for generalisation to unseen \emph{generators}; whether their operating point survives a change of the \emph{real} class has received less attention. The question matters most for detectors whose threshold is set once, on the data available during development.
+
+We study this question with D3~\cite{zheng2025d3}, a recent training-free detector that scores a clip by the variability of second-order temporal differences of frozen X-CLIP~\cite{ni2022xclip} embeddings, and with linear probes on frozen foundation features~\cite{ojha2023,cozzolino2024raising}, which are strong generic baselines. As a contrasting cue we use sensor physics. A camera adds fresh shot and read noise to every frame on top of a fixed pixel pattern~\cite{lukas2006,chen2008}; a generator has no sensor and synthesises a residual that is smoother and more repetitive over time. Statistics of this temporal noise behaviour are low-dimensional and largely independent of scene content, so we expect them to transfer between web and camera reals better than semantic features do.
+
+The contributions of this paper are:
+\begin{enumerate}
+\item an independent replication of D3 on GenVideo ($97.79\pm0.08$\% mAP over three seeds against 98.46\% reported), documenting six reproducibility problems of the public release, two of which silently change the method;
+\item an evaluation protocol on camera-original video from 81 phones (VISION~\cite{shullani2017}, FloreView~\cite{baracchi2023}) that matches the format of real and generated clips, keeps devices disjoint between training and test, and fixes every decision threshold before testing;
+\item evidence that this shift breaks calibration: D3 drops to chance (47.2\% AUC, 20.8\% FPR at a 5\% target), and frozen CLIP, DINOv2 and X-CLIP probes, although they rank well, exceed their nominal FPR seven- to nine-fold;
+\item eight training-free sensor-noise consistency (SNC) statistics which, with a ten-parameter logistic model, form the only web-trained detector in our study that holds its nominal FPR on camera-original video, supported by nested ablations, a motion-stratified analysis and re-encoding tests;
+\item a frank account of where SNC is weaker: its detection rate is lower, and foundation-feature probes win once camera-original reals are available. Code, per-clip features and scores are released.
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\textbf{AI-generated video detection.} Supervised detectors learn spatio-temporal artefacts from labelled fakes: DeMamba on the million-clip GenVideo set~\cite{chen2024demamba}, two-stream RGB and optical-flow networks~\cite{bai2024aigvdet}, reconstruction-error features~\cite{liu2024divid}, forensic CNNs trained on video rather than images~\cite{vahdati2024beyond}, and wavelet-domain augmentation that targets low-level traces~\cite{corvi2025seeing}. DeCoF~\cite{ma2025decof} models frame-to-frame consistency of CLIP features, BusterX~\cite{wen2025busterx} uses a multimodal language model, and GenVidBench~\cite{ni2026genvidbench} confirms that cross-generator detection remains hard at scale. D3~\cite{zheng2025d3} needs no training at all. In all of these works the real videos are web videos.
+
+\textbf{Foundation features and training-free detection.} For images, linear probes on frozen CLIP~\cite{radford2021clip} features generalise across generators~\cite{ojha2023,cozzolino2024raising}, and zero-shot detectors model the real class alone~\cite{cozzolino2024zed}. We use frozen CLIP, DINOv2~\cite{oquab2024dinov2} and X-CLIP probes as baselines.
+
+\textbf{Sensor noise.} Photo-response non-uniformity (PRNU) is a stable multiplicative pattern estimated from denoising residuals~\cite{lukas2006,chen2008}, also usable for stabilised video~\cite{mandelli2020}. Diffusion models leave their own residual fingerprints~\cite{corvi2023}, which noise-aware image detectors exploit~\cite{guan2025}. Sensor evidence is fragile on modern phones: in-camera processing breaks PRNU matching~\cite{albisani2021}, portrait modes add synthetic noise~\cite{vazquez2026}, AI images can match phone fingerprints~\cite{klier2026}, and PRNU can be transplanted into foreign content~\cite{khan2025}. These studies are image-based; we use the \emph{temporal} behaviour of the residual, which a single image cannot provide.
+
+% =====================================================================
+\section{Method}\label{sec:method}
+
+\subsection{Base detector: second-order motion}
+Let $\mathbf{x}_t=E(I_t)\in\mathbb{R}^{d}$ be the frozen X-CLIP embedding of frame $t$. D3~\cite{zheng2025d3} computes
+\begin{equation}
+v_t = \lVert \mathbf{x}_{t+1}-\mathbf{x}_t \rVert_2,\quad a_t = v_{t+1}-v_t,\quad s_{\mathrm{D3}} = \operatorname{std}_t(a_t), \label{eq:d3}
+\end{equation}
+and a low $s_{\mathrm{D3}}$ in Eq.~\eqref{eq:d3} indicates smooth, generated motion.
+
+\subsection{Sensor-noise model}
+A frame is modelled as $I_t = I^0_t + I^0_t K + \Theta_t$, with noise-free scene $I^0_t$, fixed PRNU pattern $K$ and temporal noise $\Theta_t$ (shot, read and quantisation noise) that is new in every frame~\cite{chen2008}. With the wavelet denoiser $F$ of~\cite{mihcak1999}, the residual is
+\begin{equation}
+R_t = I_t - F(I_t) \approx I_t K + \Theta_t . \label{eq:res}
+\end{equation}
+For a camera, the temporal component of the residual in Eq.~\eqref{eq:res} should be largely independent between frames, its variance should grow with intensity (shot noise), and the pattern $K$ estimated from different frames should agree. A generator is bound by none of these constraints.
+
+\subsection{Sensor-noise consistency (SNC) statistics}
+Each clip is a centre crop of $256\times256$ pixels at 24\,fps; its first 32 frames are converted to grey. The fixed pattern is estimated over a frame set $\mathcal{S}$ with the maximum-likelihood estimator $\hat K_{\mathcal{S}} = \sum_{t\in\mathcal{S}} R_t I_t / \sum_{t\in\mathcal{S}} I_t^2$~\cite{chen2008}, then zero-meaned and Wiener-filtered. Eight statistics are computed in three groups.
+
+\emph{Group A, fixed pattern:} the stability $S_{FP}=\rho(\hat K_A,\hat K_B)$, i.e.\ the normalised cross-correlation of the estimates from frames 1--16 and 17--32; the peak-to-median ratio of the power spectrum of $\hat K$, which exposes periodic up-sampling grids; and its spectral flatness.
+
+\emph{Group B, temporal noise:} the temporal-noise ratio
+\begin{equation}
+T_N = \operatorname{median}_t \frac{\operatorname{var}(R_{t+1}-R_t)}{\operatorname{var}R_t + \operatorname{var}R_{t+1}}, \label{eq:tn}
+\end{equation}
+which is near 1 for independent noise and near 0 for a residual that repeats; the median residual standard deviation; the slope of $\log\sigma^2$ against $\log\mu$ over 8 intensity bins $\mu_k$; and the noise--intensity variability
+\begin{equation}
+S_{NI} = \operatorname{median}_w \frac{1}{8}\sum_{k=1}^{8} \frac{\operatorname{std}_{t\in w}\,\sigma_t^2(\mu_k)}{\operatorname{mean}_{t\in w}\,\sigma_t^2(\mu_k)} \label{eq:sni}
+\end{equation}
+over windows $w$ of 8 frames, where $\sigma_t^2(\mu_k)$ is the residual variance of the pixels of frame $t$ in bin $k$.
+
+\emph{Group M, motion:} the median absolute difference of consecutive denoised frames. It is included so that its contribution can be measured and controlled (Section~\ref{sec:strata}).
+
+\subsection{Classifier and decision threshold}
+The eight values (three of them log-transformed) are standardised and fused by an $L_2$-regularised logistic regression ($C=1$, balanced class weights), $p(\text{fake}\mid\mathbf{z})=\sigma(\mathbf{w}^{\top}\tilde{\mathbf{z}}+b)$. The \emph{D3+SNC} variant adds the second- and first-order D3 scores as two further inputs. A detector is deployed at a single threshold: we set it to the 95th percentile of out-of-fold (five-fold) training scores of real clips, i.e.\ a nominal 5\% FPR, and never adjust it on test data. Feature extraction takes 1--2\,s per clip on one CPU core. Fig.~\ref{fig:pipeline} summarises the detector.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[data, text width=1.35cm] (clip) at (0,0) {Clip: 32 frames, $256^2$, grey};
+\node[proc, text width=1.5cm] (res) at (2.05,0) {Wavelet residual $R_t$, Eq.~\eqref{eq:res}};
+\node[proc, text width=1.6cm] (feat) at (4.12,0) {A: fixed pattern\\ B: temporal noise\\ M: motion};
+\node[outb, text width=1.35cm] (lr) at (6.2,0) {LR; threshold at nominal FPR};
+\node[data, text width=1.6cm] (d3) at (4.12,1.15) {D3 scores (variant)};
+\node[data, text width=2.7cm, font=\tiny] (tr) at (5.6,-1.15) {training reals: web\\ (+cam: VISION training phones)};
+\draw[arr] (clip) -- (res); \draw[arr] (res) -- (feat); \draw[arr] (feat) -- (lr);
+\draw[arr, dashed] (d3.east) -| (lr.north);
+\draw[arr, dashed] (tr.north-|lr.south) -- (lr.south);
+\end{tikzpicture}
+\caption{SNC detector. Eight sensor-noise statistics (optionally with the two D3 scores) are fused by a logistic regression (LR) whose threshold is fixed on out-of-fold training reals.}
+\label{fig:pipeline}
+\end{figure}
+
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Data}
+Table~\ref{tab:data} lists the samples. GenVideo-Val~\cite{chen2024demamba} is used only to replicate D3. GenBuster-200K~\cite{wen2025busterx} supplies 1{,}000 real web videos and 500 videos from each of CogVideoX~\cite{yang2025cogvideox}, EasyAnimate~\cite{xu2024easyanimate}, HunyuanVideo~\cite{kong2024hunyuan} and LTX-Video~\cite{hacohen2024ltx}, split 50/50 by file hash. Camera-original reals come from VISION~\cite{shullani2017} (35 phones; native, WhatsApp and YouTube versions) and FloreView~\cite{baracchi2023} (46 phones; flat and natural scenes; H.264 and HEVC). VISION is split into training and test halves by device; FloreView is used only for testing.
+
+All clips are \emph{format-matched}: a 4-s segment is centre-cropped to $256\times256$ without resizing (resampling would destroy sensor noise), set to 24\,fps and encoded with H.264 at CRF~23. Real and generated clips therefore share resolution, frame rate and codec, so no detector can separate them by container properties. Clips with fewer than 32 decodable frames are excluded.
+
+\begin{table}[t]
+\centering
+\caption{Samples after screening (number of clips).}
+\label{tab:data}
+\scriptsize
+\begin{tabular}{@{}lrrL{2.75cm}@{}}
+\toprule
+Sample & Real & Fake & Use \\
+\midrule
+GenVideo-Val & 10{,}000 & 8{,}574 & replication of D3 \\
+GenBuster-200K & 1{,}000 & 2{,}000 & training; P1; test fakes \\
+VISION native & 648 & -- & 372 +cam training, 276 test \\
+VISION WhatsApp / YouTube & 644 / 621 & -- & shared copies (test) \\
+FloreView & 600 & -- & test only \\
+\midrule
+Camera-original test (P2) & 876 & 967 & unseen phones vs.\ unseen fakes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocols}
+\textbf{P1, unseen generators:} leave-one-generator-out on GenBuster; models are trained on the training reals and three generators and tested on the test reals and the held-out generator. \textbf{P2, camera-original:} models are trained on GenBuster training data (\emph{web}), or additionally on the 372 VISION clips of the training phones (\emph{+cam}), and tested on 876 clips from the 81 unseen phones against the 967 GenBuster test fakes. \textbf{P3, re-encoding:} the P2 test set re-encoded at CRF~28 and 35, and the WhatsApp and YouTube copies of the VISION test devices.
+
+\subsection{Baselines}
+\textbf{D3} uses the official settings with our replicated code (X-CLIP-B/16, no training; threshold at the 95th percentile of training-real scores). \textbf{CLIP-LP}, \textbf{DINOv2-LP} and \textbf{X-CLIP-LP} are logistic regressions on frozen CLIP ViT-B/16~\cite{radford2021clip} and DINOv2-B~\cite{oquab2024dinov2} frame embeddings (mean of 8 frames) and on the X-CLIP-B/16 video embedding, in the spirit of~\cite{ojha2023,cozzolino2024raising}. \textbf{CLIP-$\Delta$} adds the mean absolute frame-to-frame difference of the CLIP embeddings, a frame-consistency cue as in DeCoF~\cite{ma2025decof}. \textbf{CLIP+SNC} fuses the out-of-fold CLIP-LP score with the SNC statistics. The regularisation of each probe is chosen from $C\in\{10^{-3},10^{-2},10^{-1},1\}$ by three-fold AUC on the training set. Every method sees exactly the same training clips and uses the same threshold rule.
+
+\subsection{Metrics}
+We report the AUC with fake as the positive class, with stratified bootstrap 95\% confidence intervals (1{,}000 resamples), and the true-positive rate (TPR) and FPR at the threshold fixed before testing. AUC differences are tested with DeLong's test~\cite{delong1988} at $\alpha=0.05$. All random choices use seed~0.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Replication of D3}
+Over three seeds the replicated D3 reaches $97.79\pm0.08$\% mAP on GenVideo-Val (reported: 98.46\%); nine of ten generators lie within 0.4 points of the published AP. The public release has six problems: unsatisfiable pinned requirements; an encoder that loads \emph{without its weights} under current \texttt{transformers}; a crash on Python~3.14; a JPEG attack that never compresses (quality 99--100 instead of the requested level); undocumented BGR input and ImageNet normalisation; and fragile path handling. The second and fourth change results without raising an error. On the original GenBuster files, D3 obtains 69.0\% AUC.
+
+\subsection{Unseen generators (P1)}
+The first column of Table~\ref{tab:main} shows that frozen-feature probes generalise across the four GenBuster generators almost perfectly (95.3--98.1\% mean AUC), far above D3 (63.2\%) and SNC (79.5\%). SNC is strong on EasyAnimate (98.5\%) but weaker on CogVideoX and LTX-Video (67.1\% and 70.8\%), whose residuals are closer to camera noise. On web data alone, therefore, SNC is not competitive; its value appears when the real class changes.
+
+\input{tab_main}
+
+\subsection{Camera-original video (P2)}\label{sec:p2}
+Trained on web reals, D3 is below chance on unseen phones (47.2\% AUC). The probes rank the clips well (82.5--90.0\%), but at the threshold chosen for a 5\% FPR they flag 35.0--42.6\% of genuine phone clips (Table~\ref{tab:main}). Fig.~\ref{fig:calib} shows that this does not depend on the chosen operating point: for nominal FPRs from 1\% to 20\%, the realised FPR of every probe is several times the target, whereas SNC stays close to the diagonal (0.5\%, 4.6\% and 11.9\% at 1\%, 5\% and 10\%). The same thresholds give 3.4--7.7\% FPR on the in-domain web test reals for every method, so the excess is caused by the change of real class. Fusing CLIP with SNC raises the AUC to 90.1\% but inherits CLIP's miscalibration (36.6\% FPR), because the fused model relies mainly on the CLIP score.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_calibration.pdf}
+\caption{Nominal vs.\ realised FPR on camera-original clips from unseen phones (P2) for detectors trained on web reals. Thresholds are fixed on out-of-fold training reals; the dotted line marks perfect calibration.}
+\label{fig:calib}
+\end{figure}
+
+Fig.~\ref{fig:groups} breaks the false positives down by capture condition. Static content is the hardest case: the probes flag 90.7--100\% of the FloreView flat-scene clips (walls, sky) and D3 flags 76\%, while SNC flags 9.3\%. These scenes have little semantic content and little motion, which is what semantic and motion cues measure, but they carry the same sensor noise as any other scene. On natural scenes and on both codecs, SNC stays at 2.1--3.2\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_fpr_groups.pdf}
+\caption{FPR per capture condition of the unseen-phone test reals at the nominal 5\% threshold (web training). Clip counts in brackets.}
+\label{fig:groups}
+\end{figure}
+
+\textbf{Why SNC transfers.} Fig.~\ref{fig:feat} shows the two strongest statistics. The temporal-noise ratio $T_N$ of Eq.~\eqref{eq:tn} is close to 1 for both web and camera reals, as independent sensor noise predicts, and much lower for many generated clips, whose residual repeats from frame to frame; alone it reaches 85.4\% AUC on P2. High fixed-pattern stability $S_{FP}$ indicates a \emph{fake} (79.3\% AUC): a generator's residual is a stable, smooth texture, while a phone's PRNU is weak in a 32-frame, $256^2$ crop compared with its temporal noise. This agrees with the warning of~\cite{klier2026} that pattern stability alone is no evidence of authenticity. Because these statistics describe the acquisition process rather than the scene, their distribution for real clips changes little between web and camera-original video.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_features.pdf}
+\caption{Distribution of the two strongest SNC statistics by source.}
+\label{fig:feat}
+\end{figure}
+
+\textbf{With camera-original data.} The picture changes once camera-original reals from the training phones are used (Table~\ref{tab:main}, right). Retraining with them (+cam) lifts the probes to 96.9--98.5\% AUC at FPRs of 3.4--9.4\%, while SNC+cam reaches 85.0\%. Even recalibration alone, which keeps the web-trained model and moves its threshold to the 95th percentile of the 372 camera reals, brings the probes to 4.0--9.0\% FPR with 45.8--63.5\% TPR, above the 41.5\% of SNC. SNC is thus the better choice when the developer has no camera-original data, and the probes are when such data exist.
+
+\subsection{Robustness to re-encoding and sharing (P3)}\label{sec:p3}
+Table~\ref{tab:p3} applies the trained models, unchanged, to re-encoded and shared copies. Stronger H.264 compression lowers the AUC of every web-trained probe by 5--6 points from CRF~23 to CRF~35, whereas SNC does not lose accuracy (83.3\% to 85.4\%) and keeps its FPR near the target (3.9\% at CRF~28, 6.5\% at CRF~35). At CRF~35 the web-trained SNC matches the best web-trained probe (DINOv2-LP, 85.0\%). We attribute this to the clips already being compressed at CRF~23 and to SNC reading temporal statistics rather than the fine pattern itself. Platform sharing is harder for SNC: on WhatsApp copies its FPR rises to 12.8\% (web) and 10.9\% (+cam), while the probes retrained with camera reals stay at 1.5--6.2\%; web-trained probes remain at 33.7--53.6\% on all versions.
+
+\input{tab_p3}
+
+\subsection{Ablation and motion control}\label{sec:strata}
+Table~\ref{tab:abl} removes or isolates each feature group. On camera-original video the temporal group B carries most of the information (86.1\% AUC alone), the fixed-pattern group A adds little, and the D3 scores do not help: inside a learned model they stay near chance on phones (49.7\%), and adding them to SNC lowers the web-trained AUC from 83.3\% to 80.7\%. The fusion with D3 is therefore not recommended.
+
+\begin{table}[t]
+\centering
+\caption{Nested models: AUC (\%) on unseen generators (P1 mean) and unseen phones (P2, web / +cam training).}
+\label{tab:abl}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Features & P1 & P2 & P2+cam \\
+\midrule
+D3 score (no training) & 63.2 & 47.2 & 47.2 \\
+D3 scores in LR & 65.0 & 49.7 & 50.6 \\
+Motion only (M) & 76.1 & 78.9 & 78.9 \\
+Fixed pattern (A) & 65.9 & 73.0 & 75.1 \\
+Temporal noise (B) & 76.6 & \best{86.1} & \best{85.7} \\
+A+B (no motion) & 76.7 & 84.1 & 84.5 \\
+SNC (A+B+M) & 79.5 & 83.3 & 85.0 \\
+D3+SNC & \best{80.1} & 80.7 & 85.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Generated clips move less than camera clips, so motion alone reaches 78.9\% AUC on P2 and could act as a shortcut. Table~\ref{tab:strata} therefore evaluates every detector within motion quartiles of the P2 test set. In the stillest quartile, where D3 is far below chance (19.4\%), SNC reaches 93.0\% and its motion-free variant 94.9\%, against 66.7--80.4\% for the probes. As motion increases the probes take the lead (up to 93.5\% for DINOv2-LP in Q4) and SNC drops to 56.6--74.3\%. The two families thus fail in different regimes, which motivates combining them in a way that keeps SNC's calibration (Section~\ref{sec:concl}).
+
+\input{tab_strata}
+
+% =====================================================================
+\section{Discussion and Limitations}\label{sec:limits}
+\textbf{Detection rate.} At the 5\% operating point SNC detects 41.5\% of the fakes; it is a calibrated first filter for triage, not a verdict. \textbf{Generators.} The fakes come from four open generators at default settings; closed systems (e.g., Sora, Veo, Kling) and post-processing that adds synthetic camera noise were not tested, and a generator trained to imitate temporal sensor noise could evade SNC. \textbf{Content.} Format matching removes container cues, but GenBuster fakes and reals differ in content, which may favour the semantic probes in P1; their near-perfect scores there should be read with this in mind. \textbf{Cameras.} The +cam and recalibration results depend on the 372 clips of the VISION training phones; other camera populations and modes (night, portrait, stabilised video) may behave differently. \textbf{Sharing.} WhatsApp re-encoding raises the FPR of SNC to 11--13\%, above its target, whereas probes retrained with camera reals are not affected.
+
+% =====================================================================
+\section{Conclusion}\label{sec:concl}
+A change of the real class from web video to camera-original phone video is enough to break the calibration of current AI-generated video detectors. D3 drops to chance, and frozen-feature probes, while still ranking well, exceed their nominal false-positive rate several times over, most of all on static scenes. Eight statistics of temporal sensor-noise behaviour, fused by a ten-parameter logistic model trained on web data only, keep the false-positive rate at its nominal level on unseen phones and after re-encoding, at the price of a lower detection rate. When camera-original training data are available, the foundation-feature probes are stronger. We recommend that detectors report their false-positive rate on camera-original video at a threshold fixed in advance. Future work will combine the calibration of SNC with the ranking power of foundation features, and will test closed generators and noise-imitation attacks.
+
+\section*{Code and Data Availability}
+\ifblind
+Code, per-clip features and scores will be released upon acceptance. All datasets are public.
+\else
+Code, per-clip features, scores and figure scripts are available at \url{https://github.com/TalhaAslam44/genai-video-detection-d3n}. All datasets are public and must be obtained from their owners.
+\fi
+
+\section*{Acknowledgment}
+The author used Anthropic's Claude as an assistant for code development and debugging, figure scripting, LaTeX preparation and language editing. All experiments were designed and run by the author, who takes full responsibility for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
