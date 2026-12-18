@@ -219,6 +219,17 @@ S.~R. Khan, T.~Islam, and R.~Hasan, ``Spoofing camera source attribution via
   Science, vol. 16186.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2026,
   pp. 279--299.
 
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern
+  neural networks,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, ser. PMLR,
+  vol.~70, 2017, pp. 1321--1330.
+
+\bibitem{ovadia2019trust}
+Y.~Ovadia, E.~Fertig, J.~Ren, Z.~Nado, D.~Sculley, S.~Nowozin, J.~V. Dillon,
+  B.~Lakshminarayanan, and J.~Snoek, ``Can you trust your model's uncertainty?
+  {E}valuating predictive uncertainty under dataset shift,'' in \emph{Adv.
+  Neural Inf. Process. Syst. (NeurIPS)}, vol.~32, 2019.
+
 \bibitem{mihcak1999}
 M.~K. M{\i}h{\c{c}}ak, I.~Kozintsev, K.~Ramchandran, and P.~Moulin,
   ``Low-complexity image denoising based on statistical modeling of wavelet

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Single SNC statistics: AUC (\%) as a stand-alone score on the GenBuster test split and on P2 (direction-free, i.e.\ $\max(\mathrm{AUC},100-\mathrm{AUC})$), the sign of the association with \emph{fake} on P2, and the standardised coefficients of the D3+SNC model (web / +cam training).}
+\label{tab:feat}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llrrcrr@{}}
+\toprule
+ & Statistic & AUC web & AUC P2 & sign & $w$ web & $w$ +cam \\
+\midrule
+A & pattern stability $S_{FP}$ & 68.0 & 79.3 & $+$ & $-0.32$ & $-0.12$ \\
+A & spectral peak ratio & 61.1 & 50.5 & $+$ & $+0.06$ & $+0.14$ \\
+A & spectral flatness & 54.0 & 62.1 & $-$ & $+0.53$ & $+0.57$ \\
+B & temporal-noise ratio $T_N$ & 76.0 & 85.4 & $-$ & $-0.55$ & $-1.21$ \\
+B & residual std & 54.6 & 62.4 & $-$ & $+0.73$ & $+0.30$ \\
+B & noise--intensity slope & 58.0 & 67.4 & $+$ & $+0.20$ & $+0.19$ \\
+B & noise--intensity var.\ $S_{NI}$ & 62.3 & 59.3 & $-$ & $+0.76$ & $+0.17$ \\
+M & pixel motion & 75.9 & 78.9 & $-$ & $-1.71$ & $-0.57$ \\
+\bottomrule
+\end{tabular}
+\end{table}

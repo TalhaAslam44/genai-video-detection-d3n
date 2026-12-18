@@ -174,10 +174,120 @@ Quartile (real/fake) & D3 & CLIP & DINOv2 & X-CLIP & SNC w/o M & SNC \\
 """)
 
 
+# ------------------------------------------------------------------ additions for the 8-page version
+A3T = HERE.parent / 'a3' / 'results' / 'tables'
+A2T = HERE.parent / 'results' / 'tables'
+
+
+def fig_roc():
+    from sklearn.metrics import roc_curve
+    d = np.load(HERE / 'results' / 'c_p2_scores.npz')
+    y = d['y']
+    fig, axs = plt.subplots(1, 2, figsize=(W1, 1.85), sharey=True)
+    for ax, suf, ttl in [(axs[0], '', 'web training'), (axs[1], '_cam', '+cam training')]:
+        for m in ['D3', 'CLIP-LP', 'DINOv2-LP', 'X-CLIP-LP', 'SNC']:
+            k = m + suf if m + suf in d.files else (m if suf == '' or m == 'D3' else None)
+            if k is None:
+                continue
+            f, t, _ = roc_curve(y, d[k])
+            ax.plot(100 * f, 100 * t, color=COL[m], lw=1.6 if m == 'SNC' else 0.9, label=LAB.get(m, m),
+                    zorder=3 if m == 'SNC' else 2)
+        ax.axvline(5, color='k', lw=0.5, ls=':')
+        ax.set_xscale('symlog', linthresh=1)
+        ax.set_xlim(0, 100)
+        ax.set_xticks([0, 1, 5, 20, 100], ['0', '1', '5', '20', '100'])
+        ax.set_title(ttl, fontsize=7.5)
+        ax.set_xlabel('FPR (%)')
+    axs[0].set_ylabel('TPR (%)')
+    axs[0].legend(frameon=False, ncol=5, loc='lower center', bbox_to_anchor=(1.05, 1.13), handlelength=1.2,
+                  columnspacing=0.7)
+    save(fig, 'fig_roc')
+
+
+def tab_p1():
+    t = pd.read_csv(TAB / 'c_p1_logo.csv').set_index('Generator')
+    cols = ['D3', 'CLIP-LP', 'CLIP-Delta', 'DINOv2-LP', 'X-CLIP-LP', 'SNC', 'D3+SNC', 'CLIP+SNC']
+    rows = []
+    for g, r in t.iterrows():
+        best = max(r[c] for c in cols)
+        cells = [f'\\textbf{{{r[c]:.1f}}}' if abs(r[c] - best) < 1e-9 else f'{r[c]:.1f}' for c in cols]
+        rows.append(' & '.join([g if g != 'Mean' else '\\midrule Mean'] + cells))
+    body = ' \\\\\n'.join(rows).replace('\\\\\n\\midrule', '\\\\\n\\midrule\n')
+    (HERE / 'tab_p1.tex').write_text(r"""\begin{table}[t]
+\centering
+\caption{P1, leave-one-generator-out AUC (\%) on GenBuster (web reals). Each row is a held-out generator.}
+\label{tab:p1}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Held out & D3 & CLIP & CLIP-$\Delta$ & DINOv2 & X-CLIP & SNC & D3+ & CLIP+ \\
+ & & & & & & & SNC & SNC \\
+\midrule
+""" + body + r""" \\
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+
+def tab_replication():
+    t = pd.read_csv(A2T / 'table1_genvideo.csv', index_col=0)
+    rows = [' & '.join([g, f'{r["Paper AP"]:.2f}', f'{r["AP mean"]:.2f}$\\pm${r["AP std"]:.2f}', f'{r["Diff"]:+.2f}'])
+            for g, r in t.iterrows()]
+    rows[-1] = '\\midrule ' + rows[-1]
+    body = ' \\\\\n'.join(rows).replace('\\\\\n\\midrule', '\\\\\n\\midrule\n')
+    (HERE / 'tab_replication.tex').write_text(r"""\begin{table}[t]
+\centering
+\caption{Replication of D3 (X-CLIP-B/16, $L_2$) on GenVideo-Val: AP (\%) per generator, mean $\pm$ std over three seeds.}
+\label{tab:repl}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Generator & Reported~\cite{zheng2025d3} & Ours & $\Delta$ \\
+\midrule
+""" + body + r""" \\
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+
+def tab_features():
+    s = pd.read_csv(A3T / 'single_features.csv').set_index('Feature')
+    c = pd.read_csv(A3T / 'p2_coefficients.csv').set_index('feature')
+    nm = {'fp_stab': ('A', r'pattern stability $S_{FP}$'), 'fp_peak': ('A', 'spectral peak ratio'),
+          'fp_flat': ('A', 'spectral flatness'), 'tn_ratio': ('B', r'temporal-noise ratio $T_N$'),
+          'res_std': ('B', 'residual std'), 'ni_slope': ('B', 'noise--intensity slope'),
+          'ni_var': ('B', r'noise--intensity var.\ $S_{NI}$'), 'pix_motion': ('M', 'pixel motion')}
+    rows = []
+    for f, (g, lab) in nm.items():
+        a1, a2 = s.loc[f, 'GenBuster test'], s.loc[f, 'Camera test (P2)']
+        rows.append(' & '.join([g, lab, f'{max(a1, 100 - a1):.1f}', f'{max(a2, 100 - a2):.1f}',
+                                '$-$' if a2 < 50 else '$+$', f'${c.loc[f, "D3-N"]:+.2f}$', f'${c.loc[f, "D3-N+cam"]:+.2f}$']))
+    body = ' \\\\\n'.join(rows)
+    (HERE / 'tab_features.tex').write_text(r"""\begin{table}[t]
+\centering
+\caption{Single SNC statistics: AUC (\%) as a stand-alone score on the GenBuster test split and on P2 (direction-free, i.e.\ $\max(\mathrm{AUC},100-\mathrm{AUC})$), the sign of the association with \emph{fake} on P2, and the standardised coefficients of the D3+SNC model (web / +cam training).}
+\label{tab:feat}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llrrcrr@{}}
+\toprule
+ & Statistic & AUC web & AUC P2 & sign & $w$ web & $w$ +cam \\
+\midrule
+""" + body + r""" \\
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+
 if __name__ == '__main__':
     fig_calibration()
     fig_groups()
-    for f in (tab_main, tab_p3, tab_strata):
+    fig_roc()
+    for f in (tab_main, tab_p3, tab_strata, tab_p1, tab_replication, tab_features):
         try:
             f()
         except FileNotFoundError as e:

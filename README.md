@@ -10,7 +10,7 @@ Coursework for *Advanced Topics in Generative AI (MG 3010)*, MS Data Science, FA
 | **A2** | Reproduction of D3 on GenVideo, with six problems found in the public release | [`report/D3_reproduction_report.pdf`](report/D3_reproduction_report.pdf) |
 | **A3** | Extension D3-N, tested on new generators and unseen phones | [`a3/report/D3N_extension_report.pdf`](a3/report/D3N_extension_report.pdf) |
 | **Paper** | IEEE-format research paper combining A1–A3 (8 pages) | [`docs/A3_research_paper_IEEE.pdf`](docs/A3_research_paper_IEEE.pdf), source in [`research_paper/`](research_paper/) |
-| **Conference version** | 6-page paper: sensor-noise consistency (SNC) vs. frozen CLIP/DINOv2/X-CLIP probes, calibration on camera-original footage | [`conference_paper/main.pdf`](conference_paper/main.pdf), code and README in [`conference_paper/`](conference_paper/) |
+| **Conference version** | 8-page paper (Aslam, Mujtaba, Ishtiaq): sensor-noise consistency (SNC) vs. frozen CLIP/DINOv2/X-CLIP probes, calibration on camera-original footage | [`conference_paper/main.pdf`](conference_paper/main.pdf), code and README in [`conference_paper/`](conference_paper/) |
 
 ---
 

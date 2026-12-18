@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{P1, leave-one-generator-out AUC (\%) on GenBuster (web reals). Each row is a held-out generator.}
+\label{tab:p1}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Held out & D3 & CLIP & CLIP-$\Delta$ & DINOv2 & X-CLIP & SNC & D3+ & CLIP+ \\
+ & & & & & & & SNC & SNC \\
+\midrule
+CogVideoX & 56.2 & \textbf{98.1} & 97.5 & 95.8 & 96.4 & 67.1 & 68.5 & 97.7 \\
+EasyAnimate & 69.5 & 98.5 & 98.4 & 96.4 & 94.4 & 98.5 & 98.4 & \textbf{99.7} \\
+HunyuanVideo & 69.1 & 98.1 & 97.9 & 96.6 & 95.6 & 81.8 & 82.5 & \textbf{98.1} \\
+LTX-Video & 58.2 & \textbf{97.6} & 97.2 & 96.9 & 94.9 & 70.8 & 71.1 & 97.4 \\
+\midrule
+ Mean & 63.2 & 98.1 & 97.8 & 96.4 & 95.3 & 79.5 & 80.1 & \textbf{98.2} \\
+\bottomrule
+\end{tabular}
+\end{table}
